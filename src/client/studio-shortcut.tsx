@@ -55,14 +55,14 @@ function useShortcutVisible(scope: ShortcutVisibilityScope | undefined): boolean
 }
 
 const SHORTCUT_TEXT = {
-  zh: { open: '打开图像工作台', close: '关闭图像工作台' },
+  ru: { open: 'Открыть Image Studio', close: 'Закрыть Image Studio' },
   en: { open: 'Open Image Studio', close: 'Close Image Studio' },
 } as const
 
 export type ShortcutLang = keyof typeof SHORTCUT_TEXT
 
 export function shortcutLang(locale: LocaleService | undefined): ShortcutLang {
-  return locale?.getSnapshot?.()?.active?.startsWith('en') ? 'en' : 'zh'
+  return locale?.getSnapshot?.()?.active?.startsWith('ru') ? 'ru' : 'en'
 }
 
 /** Tooltip and accessible name: the action the next click performs. */

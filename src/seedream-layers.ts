@@ -113,13 +113,13 @@ export async function decomposeSeedreamLayers(input: LayerInput): Promise<LayerR
   const { model, source, signal, maxImages } = input
   const newer = seedreamGeneratesTransparent(model)
   if (!newer && !/seedream-5-0-(?:pro|flash)(?:-\d+)?$/.test(model) && !model.startsWith('ep-')) {
-    throw new Error('图层拆分需要 Seedream 5.0 pro、5.0 flash 或 5.5。')
+    throw new Error('Для разбиения на слои нужна Seedream 5.0 pro, 5.0 flash или 5.5.')
   }
   if (maxImages !== undefined && (!newer || !Number.isInteger(maxImages) || maxImages < 2 || maxImages > 100)) {
-    throw new Error('max_images 仅支持 Seedream 5.5，范围为 2–100（含底图）。')
+    throw new Error('max_images поддерживается только в Seedream 5.5, диапазон 2–100 (включая базовое изображение).')
   }
   if (!['image/png', 'image/jpeg'].includes(source.mediaType) || source.data.length > Math.min(input.maxBytes, 30 * 1024 * 1024)) {
-    throw new Error('图层拆分需要一张不超过上传大小限制的 PNG 或 JPEG。')
+    throw new Error('Для разбиения на слои нужно изображение PNG или JPEG в пределах лимита загрузки.')
   }
   signal.throwIfAborted()
   if (input.strictImageDownloads === true) assertStrictDownloadTransport(input.transport)
@@ -129,7 +129,7 @@ export async function decomposeSeedreamLayers(input: LayerInput): Promise<LayerR
       method: 'POST', redirect: 'error', signal: requestSignal,
       headers: { authorization: `Bearer ${input.apiKey}`, 'content-type': 'application/json' },
       body: JSON.stringify({
-        model, image: toDataUrl(source), prompt: input.prompt?.trim() || '将图中的独立元素拆成透明图层，并补全底图。',
+        model, image: toDataUrl(source), prompt: input.prompt?.trim() || 'Разделите отдельные элементы изображения на прозрачные слои и дополните базовое изображение.',
         layer_decomposition: true, response_format: 'url', output_format: 'png', size: input.size ?? 'auto', watermark: input.watermark,
         ...(maxImages === undefined ? {} : { layer_decomposition_options: { max_images: maxImages } }),
       }),

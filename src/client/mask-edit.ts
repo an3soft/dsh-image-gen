@@ -4,7 +4,7 @@ import { PROVIDER_DEFAULT_QUALITY } from '../openai-output.js'
 import { ASPECT_TOLERANCE, type MaskPlane, type RgbaImage } from './mask-composite.js'
 
 /** Prompt sent with the red-marked erase input. */
-export const ERASE_PROMPT = '图中有一块半透明红色标记。移除红色标记覆盖区域内的物体，同时去掉红色标记本身，用周围的背景自然补全这块区域。除此之外，画面里其他所有内容、构图和尺寸都保持完全不变。'
+export const ERASE_PROMPT = 'На изображении есть полупрозрачная красная метка. Удалите объекты в области, покрытой красной меткой, уберите саму метку и естественно заполните эту область окружающим фоном. Всё остальное в кадре — содержимое, композиция и размеры — должно остаться полностью неизменным.'
 
 /** Maximum accepted length of one local redraw instruction. */
 export const REDRAW_MAX_CHARS = 500
@@ -16,8 +16,8 @@ export function isSafetyRejection(message: string): boolean {
 
 /** Build the prompt sent with one red-marked local redraw input. */
 export function redrawPrompt(instruction: string): string {
-  const trimmed = instruction.trim().replace(/[。.!！]$/u, '')
-  return `图中有一块半透明红色标记。只修改红色标记覆盖的区域：${trimmed}。新内容的整个轮廓必须完全落在红色标记的范围以内，宁可画小一些也不要超出边界。同时去掉红色标记本身，让修改后的内容和周围自然衔接。除此之外，画面里其他所有内容、构图和尺寸都保持完全不变。`
+  const trimmed = instruction.trim().replace(/[.!\u3002\uFF01]/u, '')
+  return `На изображении есть полупрозрачная красная метка. Измените только область, покрытую красной меткой: ${trimmed}. Контур нового содержимого должен полностью находиться внутри красной метки; лучше нарисовать меньше, чем выйти за границу. Уберите саму метку, чтобы изменённое содержимое естественно соединялось с окружением. Всё остальное в кадре — содержимое, композиция и размеры — должно остаться полностью неизменным.`
 }
 
 /** Convert exported alpha coverage into a painted mask plane. */

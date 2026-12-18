@@ -2,7 +2,7 @@ import { expect, it } from 'vitest'
 import { createZipBlob } from '../src/client/browser-image-utils.js'
 
 it('marks UTF-8 archive member names in local and central headers', async () => {
-  const blob = createZipBlob([{ name: '小红书.png', data: new Uint8Array([1, 2, 3]) }])
+  const blob = createZipBlob([{ name: 'xiaohongshu.png', data: new Uint8Array([1, 2, 3]) }])
   const bytes = new Uint8Array(await blob.arrayBuffer())
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
   expect(view.getUint32(0, true)).toBe(0x04034b50)

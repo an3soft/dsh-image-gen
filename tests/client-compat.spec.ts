@@ -424,7 +424,7 @@ describe('DSH client compatibility', () => {
 
     const panel = harness.slotRegistrations.find(({ options }) => options.name === 'sidebar.panellist' && options.id === 'image-gen')
     expect(panel?.options).toMatchObject({ order: 15 })
-    expect((panel?.options.label as () => string)()).toBe('画廊')
+    expect((panel?.options.label as () => string)()).toBe('Images')
 
     await fiber.dispose()
   })
@@ -448,6 +448,24 @@ describe('DSH client compatibility', () => {
     expect(face).toMatchObject({ studioTab: { id: 'dsh-image-gen/studio', kind: 'dsh-image-gen-studio' } })
     // Same settings scope as the pill, so one toggle shows or hides both.
     expect(face.scope).toBe((pill?.options.inject as () => { scope?: unknown })().scope)
+
+    await fiber.dispose()
+  })
+
+  it('registers the Studio sidebar tab with a guide entry id under the DSH 0.3 contract', async () => {
+    const harness = clientHarness({ connection: {}, remote: { credentials: { describe: vi.fn(), set: vi.fn() } } })
+    const register = vi.fn(() => vi.fn())
+    harness.ctx.provide('sidebarRightTabs', { register })
+
+    const fiber = harness.ctx.plugin(plugin)
+    await fiber.await()
+    await vi.waitFor(() => expect(register).toHaveBeenCalledOnce())
+    expect(register.mock.calls[0]?.[0]).toMatchObject({
+      id: 'dsh-image-gen/studio',
+      kind: 'dsh-image-gen-studio',
+      priority: 'extension',
+      guide: [expect.objectContaining({ id: 'studio', order: 100 })],
+    })
 
     await fiber.dispose()
   })

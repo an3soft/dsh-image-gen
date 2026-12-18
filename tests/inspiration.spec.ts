@@ -39,7 +39,7 @@ describe('inspiration HTTP route', () => {
   afterEach(async () => {
     vi.restoreAllMocks()
     await drainCacheWrites()
-    // 恢复环境变量，清理临时缓存目录
+    // Восстанавливаем переменные окружения и очищаем временный каталог кэша.
     process.env.USERPROFILE = savedUserProfile
     process.env.HOME = savedHome
     if (tmpHome !== undefined) {
@@ -52,7 +52,7 @@ describe('inspiration HTTP route', () => {
   })
 
   async function start(fetchMock?: typeof fetch): Promise<string> {
-    // 每个测试用独立临时目录，避免磁盘缓存干扰断言
+    // Каждый тест использует отдельный временный каталог, чтобы дисковый кэш не влиял на проверки.
     tmpHome = mkdtempSync(join(tmpdir(), 'dsh-ig-test-'))
     process.env.USERPROFILE = tmpHome
     process.env.HOME = tmpHome
@@ -146,20 +146,20 @@ describe('inspiration HTTP route', () => {
     }))
     const url = await start(upstream)
     const item = BUNDLED_INSPIRATION_CATALOG.sources[0]!.cases[0]!
-    // 第一次请求：拉取并写入磁盘
+    // Первый запрос: загрузка и запись на диск.
     const first = await fetch(`${url}/image/awesome-gpt-image-2/${item.id}`, { headers: { origin: url } })
     expect(first.status).toBe(200)
     expect(upstream).toHaveBeenCalledTimes(1)
-    // 等待写盘完成
+    // Ждём завершения записи на диск.
     await drainCacheWrites()
-    // 第二次请求：命中磁盘缓存，不再调用 upstream
+    // Второй запрос: попадание в дисковый кэш, upstream больше не вызывается.
     const second = await fetch(`${url}/image/awesome-gpt-image-2/${item.id}`, { headers: { origin: url } })
     expect(second.status).toBe(200)
     expect(upstream).toHaveBeenCalledTimes(1)
   })
 
   it('rejects oversized images exceeding MAX_IMAGE_BYTES via streaming', async () => {
-    // 构造超过 12MB 的响应流
+    // Создаём поток ответа размером более 12 МБ.
     const hugeChunk = new Uint8Array(13 * 1024 * 1024)
     const upstream = vi.fn<typeof fetch>(async () => new Response(hugeChunk, {
       status: 200,
@@ -283,9 +283,9 @@ describe('resolveActiveCatalog cache arbitration', () => {
 
 describe('searchInspirationCases', () => {
   it('matches prompts, categories, and tags across both bundled libraries', () => {
-    const result = searchInspirationCases(BUNDLED_INSPIRATION_CATALOG, { query: '信息图', category: '排版 · 信息图' })
+    const result = searchInspirationCases(BUNDLED_INSPIRATION_CATALOG, { query: 'инфографика', category: 'Вёрстка · инфографика' })
     expect(result.total).toBeGreaterThan(0)
-    for (const hit of result.hits) expect(hit.category).toBe('排版 · 信息图')
+    for (const hit of result.hits) expect(hit.category).toBe('Вёрстка · инфографика')
     const english = searchInspirationCases(BUNDLED_INSPIRATION_CATALOG, { query: 'logo' })
     expect(english.total).toBeGreaterThan(0)
     expect(english.hits.some(hit => hit.sourceId === 'awesome-gpt-image-2')).toBe(true)
@@ -296,7 +296,7 @@ describe('searchInspirationCases', () => {
     expect(handdraw.hits).toHaveLength(3)
     expect(handdraw.total).toBeGreaterThanOrEqual(435)
     expect(searchInspirationCases(BUNDLED_INSPIRATION_CATALOG, { query: '', limit: 99 }).hits.length).toBeLessThanOrEqual(20)
-    const exact = searchInspirationCases(BUNDLED_INSPIRATION_CATALOG, { query: '', category: '单色 · 中性色系' })
-    expect(exact.hits.every(hit => hit.category === '单色 · 中性色系')).toBe(true)
+    const exact = searchInspirationCases(BUNDLED_INSPIRATION_CATALOG, { query: '', category: 'Монохром · нейтральные тона' })
+    expect(exact.hits.every(hit => hit.category === 'Монохром · нейтральные тона')).toBe(true)
   })
 })

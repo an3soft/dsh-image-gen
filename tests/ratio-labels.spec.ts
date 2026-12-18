@@ -11,22 +11,22 @@ describe('Studio ratio labels', () => {
     ['9:19.5', 'Portrait'], ['19.5:9', 'Widescreen'], ['9:20', 'Portrait'], ['20:9', 'Widescreen'],
     ['4:1', 'Panorama'], ['1:4', 'Tall'], ['8:1', 'Panorama'], ['1:8', 'Tall'], ['2.35:1', 'Ultrawide'],
   ])('localizes relay ratio %s in English', (value, name) => {
-    expect(localizeRatioOptions([{ value, label: '中文标签' }], 'en')).toEqual([
+    expect(localizeRatioOptions([{ value, label: 'Исходная метка' }], 'en')).toEqual([
       { value, label: `${value} ${name}` },
     ])
   })
 
-  it('labels widescreen and portrait ratios in Chinese on server and client', () => {
+  it('labels widescreen and portrait ratios in Russian on server and client', () => {
     const options = CLOUD_CAPABILITIES.google.ratioOptions.filter(option => ['16:9', '9:16'].includes(option.value))
     expect(options).toEqual([
-      { value: '16:9', label: '16:9 宽屏' },
-      { value: '9:16', label: '9:16 竖屏' },
+      { value: '16:9', label: '16:9 широкоэкранный' },
+      { value: '9:16', label: '9:16 вертикальный' },
     ])
-    expect(localizeRatioOptions(options, 'zh')).toEqual(options)
+    expect(localizeRatioOptions(options, 'ru')).toEqual(options)
   })
 
-  it.each(['en', 'zh'] as const)('uses only the raw value for unknown ratios in %s', lang => {
-    const options = [{ value: '13:6', label: '中文标签' }, { value: '6:13', label: 'English label' }]
+  it.each(['en', 'ru'] as const)('uses only the raw value for unknown ratios in %s', lang => {
+    const options = [{ value: '13:6', label: 'Исходная метка' }, { value: '6:13', label: 'English label' }]
     expect(localizeRatioOptions(options, lang)).toEqual(options.map(({ value }) => ({ value, label: value })))
     expect(ratioLabel('13:6', lang)).toBe('13:6')
     expect(ratioLabel('constructor', lang)).toBe('constructor')
@@ -39,20 +39,20 @@ describe('Studio ratio labels', () => {
 
   it('keeps an empty option list empty', () => {
     expect(localizeRatioOptions([], 'en')).toEqual([])
-    expect(localizeRatioOptions([], 'zh')).toEqual([])
+    expect(localizeRatioOptions([], 'ru')).toEqual([])
   })
 })
 
 describe('localizeResolutionOptions', () => {
-  const options = [{ value: 'standard', label: '标准 · 1536x1024' }]
+  const options = [{ value: 'standard', label: 'Стандарт · 1536x1024' }]
 
   it('shows the standard tier in the UI language', () => {
     expect(localizeResolutionOptions(options, 'en')).toEqual([{ value: 'standard', label: 'Standard · 1536x1024' }])
-    expect(localizeResolutionOptions(options, 'zh')).toEqual(options)
+    expect(localizeResolutionOptions(options, 'ru')).toEqual(options)
   })
 
   it('keeps size-table tiers and localizes the bare standard quality', () => {
-    expect(localizeResolutionOptions([{ value: '2K', label: '2K · 2048x2048' }, { value: 'standard', label: '标准（推荐）' }], 'en')).toEqual([
+    expect(localizeResolutionOptions([{ value: '2K', label: '2K · 2048x2048' }, { value: 'standard', label: 'Стандарт (рекомендуется)' }], 'en')).toEqual([
       { value: '2K', label: '2K · 2048x2048' },
       { value: 'standard', label: 'Standard (Recommended)' },
     ])
@@ -61,15 +61,15 @@ describe('localizeResolutionOptions', () => {
 
 describe('studioProfileLabel', () => {
   it('shows host provider labels in English', () => {
-    expect(studioProfileLabel({ provider: 'zhipu', label: '智谱 GLM' }, 'en')).toBe('Zhipu GLM')
-    expect(studioProfileLabel({ provider: 'chatgpt-sub', label: 'ChatGPT 订阅' }, 'en')).toBe('ChatGPT Subscription')
-    expect(studioProfileLabel({ provider: 'zhipu', label: '智谱 GLM' }, 'zh')).toBe('智谱 GLM')
+    expect(studioProfileLabel({ provider: 'zhipu', label: 'Zhipu GLM' }, 'en')).toBe('Zhipu GLM')
+    expect(studioProfileLabel({ provider: 'chatgpt-sub', label: 'Подписка ChatGPT' }, 'en')).toBe('ChatGPT Subscription')
+    expect(studioProfileLabel({ provider: 'zhipu', label: 'Zhipu GLM' }, 'ru')).toBe('Zhipu GLM')
   })
 
   it('localizes default channel names and keeps names the user typed', () => {
-    expect(studioProfileLabel({ provider: 'openai-compat', channel: 'default', label: 'OpenAI 兼容' }, 'en')).toBe('OpenAI Compatible')
-    expect(studioProfileLabel({ provider: 'openai-compat', channel: 'b', label: 'OpenAI 兼容 2' }, 'en')).toBe('OpenAI Compatible 2')
-    expect(studioProfileLabel({ provider: 'openai-compat', channel: 'b', label: '我的中转' }, 'en')).toBe('我的中转')
-    expect(localizeChannelLabel('OpenAI 兼容 2', 'zh')).toBe('OpenAI 兼容 2')
+    expect(studioProfileLabel({ provider: 'openai-compat', channel: 'default', label: 'OpenAI Compatible' }, 'en')).toBe('OpenAI Compatible')
+    expect(studioProfileLabel({ provider: 'openai-compat', channel: 'b', label: 'OpenAI Compatible 2' }, 'en')).toBe('OpenAI Compatible 2')
+    expect(studioProfileLabel({ provider: 'openai-compat', channel: 'b', label: 'Мой релей' }, 'en')).toBe('Мой релей')
+    expect(localizeChannelLabel('OpenAI \u517c\u5bb9 2', 'ru')).toBe('OpenAI Compatible 2')
   })
 })

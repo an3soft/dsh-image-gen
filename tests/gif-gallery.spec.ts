@@ -21,8 +21,8 @@ describe('gallery GIF tiles', () => {
   })
 
   it('badges an animated tile and loads the animation only while hovered', () => {
-    const render = (item: GalleryItem, hovered: boolean) => renderToStaticMarkup(createElement(GalleryGifTile, { item, lang: 'zh', hovered }))
-    expect(render(normalized, false)).toBe('<span class="dsh-ig-gallery-gif-badge" title="GIF 动图">GIF</span>')
+    const render = (item: GalleryItem, hovered: boolean) => renderToStaticMarkup(createElement(GalleryGifTile, { item, lang: 'ru', hovered }))
+    expect(render(normalized, false)).toBe('<span class="dsh-ig-gallery-gif-badge" title="GIF-анимация">GIF</span>')
     const hovered = render(normalized, true)
     expect(hovered).toContain('class="dsh-ig-gallery-card-img dsh-ig-gallery-gif-hover"')
     expect(hovered).toContain(`src="${vaultUrlFor('b2/cat', 'image/gif').replace(/&/g, '&amp;')}"`)

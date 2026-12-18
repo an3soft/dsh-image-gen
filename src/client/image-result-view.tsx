@@ -144,8 +144,8 @@ function ImageResultCard({
   const lang = usePluginLanguage(locale)
 
   const t = (keyName: DictKey, params?: Record<string, string>): string => {
-    const dict = lang === 'en' ? DICT.en : DICT.zh
-    let text: string = dict[keyName] || DICT.zh[keyName] || keyName
+    const dict = lang === 'en' ? DICT.en : DICT.ru
+    let text: string = dict[keyName] || DICT.ru[keyName] || keyName
     if (params) {
       for (const [k, v] of Object.entries(params)) {
         text = text.replace(`{${k}}`, v)
@@ -581,7 +581,7 @@ function SvgResultCard({ result, locale, openFile }: {
   openFile?: ((path: string) => void) | undefined
 }) {
   const lang = usePluginLanguage(locale)
-  const t = (keyName: DictKey): string => DICT[lang][keyName] || DICT.zh[keyName] || keyName
+  const t = (keyName: DictKey): string => DICT[lang][keyName] || DICT.ru[keyName] || keyName
   const markup = result.svg ?? ''
   const [previewOpen, setPreviewOpen] = useState(false)
   const [toast, setToast] = useState<string>()

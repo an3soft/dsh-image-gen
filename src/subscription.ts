@@ -46,19 +46,19 @@ export function subscriptionToolParameters(provider: SubscriptionProvider, optio
   // one request and travels as its ratio, which every channel maps reliably
   // (Google lists only a few pixel sizes); only a real conflict still fails.
   const pair = requestedSize !== undefined && requestedRatio !== undefined
-  if (pair && ratioOfSize(requestedSize) !== requestedRatio) throw new Error('size 与 aspect_ratio 请只选一个；无关可选字段请省略，不要填写空字符串')
+  if (pair && ratioOfSize(requestedSize) !== requestedRatio) throw new Error('Выберите что-то одно: size или aspect_ratio; необязательные поля не указывайте, не передавайте пустые строки')
   const exactSize = pair ? undefined : requestedSize
   const ratio = exactSize === undefined ? requestedRatio : undefined
   // ChatGPT has no resolution tier; a filled-in image_size is ignored rather than failing the call.
   const imageSize = provider === 'chatgpt-sub' ? undefined : options.imageSize?.trim() || undefined
-  if (ratio !== undefined && !SUBSCRIPTION_CAPABILITIES[provider].ratioOptions.some(option => option.value === ratio)) throw new Error(`${provider} 不支持比例 ${ratio}`)
+  if (ratio !== undefined && !SUBSCRIPTION_CAPABILITIES[provider].ratioOptions.some(option => option.value === ratio)) throw new Error(`${provider} не поддерживает соотношение ${ratio}`)
   const size = exactSize ?? (ratio === undefined ? undefined : provider === 'chatgpt-sub' ? SUBSCRIPTION_CAPABILITIES[provider].sizeFor?.(ratio, 'auto') : ratio)
   let quality: string | undefined
   if (imageSize !== undefined) {
     if (provider === 'grok-sub' && (imageSize === '1K' || imageSize === '2K')) quality = imageSize.toLowerCase()
     else if (provider === 'google-sub' && imageSize === '4K') quality = 'hd'
     else if (provider === 'google-sub' && imageSize === '1K') quality = undefined
-    else throw new Error(`${provider} 不支持清晰度 ${imageSize}；${provider === 'chatgpt-sub' ? '请省略 image_size，使用 size 或 aspect_ratio 指定尺寸' : `image_size 仅支持 ${provider === 'grok-sub' ? '1K、2K' : '1K、4K'}`}`)
+    else throw new Error(`${provider} не поддерживает разрешение ${imageSize}; ${provider === 'chatgpt-sub' ? 'Не указывайте image_size, задайте размер через size или aspect_ratio' : `image_size поддерживает только ${provider === 'grok-sub' ? '1K, 2K' : '1K, 4K'}`}`)
   }
   return { ...(size === undefined ? {} : { size }), ...(quality === undefined ? {} : { quality }) }
 }

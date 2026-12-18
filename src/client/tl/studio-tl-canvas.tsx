@@ -278,7 +278,7 @@ export async function landTlItems(editor: Editor, items: readonly TlLandingItem[
 
 const TL_COMPONENTS = { Toolbar: StudioToolbar, StylePanel: StudioStylePanel, InFrontOfTheCanvas: CanvasEraseInFront }
 
-export const StudioTlCanvas: FC<{ lang?: 'zh' | 'en'; licenseKey?: string | undefined; editTarget?: CanvasEraseTarget | undefined }> = memo(function StudioTlCanvas({ lang = 'zh', licenseKey, editTarget }) {
+export const StudioTlCanvas: FC<{ lang?: 'ru' | 'en'; licenseKey?: string | undefined; editTarget?: CanvasEraseTarget | undefined }> = memo(function StudioTlCanvas({ lang = 'ru', licenseKey, editTarget }) {
   // tldraw 5.3.0 reads licenseKey once when LicenseProvider mounts; it has no
   // runtime update path. StudioView gates mounting until the config read
   // settles, so capture that one value here: a later config refresh must not
@@ -360,9 +360,9 @@ export const StudioTlCanvas: FC<{ lang?: 'zh' | 'en'; licenseKey?: string | unde
     ? syncStatus.phase === 'ready' ? `Selection ready · ${syncStatus.count} shapes`
       : syncStatus.phase === 'preparing' ? `Preparing selection · ${syncStatus.count} shapes…`
         : 'Selection sync failed'
-    : syncStatus.phase === 'ready' ? `选区已就绪 · ${syncStatus.count} 个元素`
-      : syncStatus.phase === 'preparing' ? `正在准备选区 · ${syncStatus.count} 个元素…`
-        : '选区同步失败'
+    : syncStatus.phase === 'ready' ? `Выделение готово · элементов: ${syncStatus.count}`
+      : syncStatus.phase === 'preparing' ? `Подготовка выделения · элементов: ${syncStatus.count}…`
+        : 'Не удалось синхронизировать выделение'
 
   return (
     <div className="dsh-ig-tl-canvas" onDragOverCapture={event => {
@@ -403,20 +403,20 @@ export const StudioTlCanvas: FC<{ lang?: 'zh' | 'en'; licenseKey?: string | unde
       {(landingError || syncStatus.phase !== 'idle') && (
         <div className="dsh-ig-canvas-sync-status" data-phase={landingError ? 'error' : syncStatus.phase} role="status" aria-live="polite">
           <span>{landingError
-            ? lang === 'en' ? 'Could not read the original image. Reload it and try again.' : '无法读取原图，请重新加载图片后重试。'
-            : <>{statusText}{syncStatus.phase === 'error' ? `：${canvasSyncError(syncStatus.error, lang)}` : ''}</>}</span>
-          {!landingError && syncStatus.phase === 'error' && <button type="button" onClick={() => retrySync.current()}>{lang === 'en' ? 'Retry' : '重试'}</button>}
+            ? lang === 'en' ? 'Could not read the original image. Reload it and try again.' : 'Не удалось прочитать исходное изображение. Перезагрузите его и повторите попытку.'
+            : <>{statusText}{syncStatus.phase === 'error' ? `: ${canvasSyncError(syncStatus.error, lang)}` : ''}</>}</span>
+          {!landingError && syncStatus.phase === 'error' && <button type="button" onClick={() => retrySync.current()}>{lang === 'en' ? 'Retry' : 'Повторить'}</button>}
         </div>
       )}
     </div>
   )
 })
 
-function canvasSyncError(error: string | undefined, lang: 'zh' | 'en'): string {
+function canvasSyncError(error: string | undefined, lang: 'ru' | 'en'): string {
   const en = lang === 'en'
-  if (error?.includes('too-many-selected')) return en ? 'Select at most 16 shapes to edit with originals.' : '使用原图编辑时，请一次选择不超过 16 个元素。'
-  if (error?.includes('too-large')) return en ? 'An image exceeds the size limit. Reduce its size and retry.' : '图片超出大小限制，请缩小后重试。'
-  if (error?.includes('unsupported')) return en ? 'Use PNG, JPEG, WebP or GIF images.' : '请使用 PNG、JPEG、WebP 或 GIF 图片。'
-  if (error?.includes('host-unavailable')) return en ? 'Restart DSH to load the updated plugin, then retry.' : '请重启 DSH 加载新版插件后重试。'
-  return en ? 'Check the connection or re-import an unavailable image, then retry.' : '请检查连接；若原图已失效，请重新导入后重试。'
+  if (error?.includes('too-many-selected')) return en ? 'Select at most 16 shapes to edit with originals.' : 'При редактировании оригиналами можно выбрать не более 16 элементов.'
+  if (error?.includes('too-large')) return en ? 'An image exceeds the size limit. Reduce its size and retry.' : 'Изображение превышает лимит размера. Уменьшите его и повторите попытку.'
+  if (error?.includes('unsupported')) return en ? 'Use PNG, JPEG, WebP or GIF images.' : 'Используйте изображения PNG, JPEG, WebP или GIF.'
+  if (error?.includes('host-unavailable')) return en ? 'Restart DSH to load the updated plugin, then retry.' : 'Перезапустите DSH, чтобы загрузить обновлённый плагин, и повторите попытку.'
+  return en ? 'Check the connection or re-import an unavailable image, then retry.' : 'Проверьте подключение; если исходное изображение больше недоступно, импортируйте его заново и повторите попытку.'
 }

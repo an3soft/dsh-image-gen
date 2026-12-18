@@ -15,10 +15,9 @@ export interface SettingsScope<T> {
   /** New hosts return true/false; legacy settings scopes resolve to void. */
   set(field: string, value: unknown): Promise<boolean | void>
 }
-import type { InjectFace, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
+import type { InjectFace } from '@deepseek-ai/dsh-client-ui-slots'
 import type {} from '@deepseek-ai/dsh-api-remotes/client'
 import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
-import type {} from '@deepseek-ai/dsh-client-ui-settings-plugins/client'
 import type {} from '@deepseek-ai/dsh-client-ui-tool/client'
 import {
   currentSeedreamModel,
@@ -177,7 +176,8 @@ interface SettingsFace {
   locale?: LocaleService | undefined
   credentialEvents?: CredentialEvents | undefined
 }
-type SettingsCardProps = PropsRuntime<'settings.plugins.tab'> & InjectFace<SettingsFace>
+/** The card is mounted by the host's settings page and reads only its injected face. */
+type SettingsCardProps = InjectFace<SettingsFace>
 type SlotInject = (key: string, factory: () => () => void) => void
 
 interface ModernUiConversation {
@@ -199,7 +199,7 @@ interface SidebarRightTabsFace {
     kind: string
     priority?: string
     title: (address: string) => string
-    guide?: ReadonlyArray<{ order: number; title: () => string; description?: () => string }>
+    guide?: ReadonlyArray<{ id: string; order: number; title: () => string; description?: () => string }>
   }): () => void
 }
 
@@ -474,7 +474,7 @@ export function apply(ctx: Context): void {
     order: 20,
     label: () => {
       const active = locale?.getSnapshot?.()?.active
-      return active?.startsWith('en') ? 'Gallery' : '画廊'
+      return active?.startsWith('ru') ? 'Галерея' : 'Gallery'
     },
     inject: () => ({ locale, credentialEvents }),
   }, GalleryViewTab))
@@ -498,7 +498,7 @@ export function apply(ctx: Context): void {
     order: 15,
     label: () => {
       const active = locale?.getSnapshot?.()?.active
-      return active?.startsWith('en') ? 'Images' : '画廊'
+      return active?.startsWith('ru') ? 'Галерея' : 'Images'
     },
   }, ImageGenSidebarIcon))
 
@@ -516,17 +516,18 @@ export function apply(ctx: Context): void {
       const sidebarTabs = owner.get('sidebarRightTabs') as SidebarRightTabsFace
       const sidebarTitle = (): string => {
         const active = locale?.getSnapshot?.()?.active
-        return active?.startsWith('en') ? 'Image Studio' : '图像工作台'
+        return active?.startsWith('ru') ? 'Студия изображений' : 'Image Studio'
       }
-      // Stage one - the page type. The guide entry is the only one registered
-      // (the shipped guide declares none), so `defaultSeed` lands every new
-      // sidebar straight onto the studio tab.
+      // Stage one - the page type. The guide entry names the Studio on hosts
+      // that render the guide. DSH 0.3 ships other guide entries too, so a new
+      // sidebar seeds to the guide; the studio opens from its card or the
+      // composer shortcut (on older hosts it can be the sole guide entry).
       owner.effect(() => sidebarTabs.register({
         id: SIDEBAR_STUDIO_TAB_ID,
         kind: SIDEBAR_STUDIO_TAB_KIND,
         priority: 'extension',
         title: () => sidebarTitle(),
-        guide: [{ order: 100, title: () => sidebarTitle() }],
+        guide: [{ id: 'studio', order: 100, title: () => sidebarTitle() }],
       }), 'dsh-image-gen: sidebar studio tab type')
       // Stage two - the body, keyed by the definition id.
       const ownerRegister = owner.slots.register.bind(owner.slots) as unknown as (options: object, component: unknown) => () => void
@@ -829,7 +830,7 @@ export function ImageGenerationSettingsCard(props: SettingsCardProps) {
   const [health, setHealth] = useState<SettingsHealth>()
   const state = settingsState(snapshot, health)
   const settingsWritable = state === 'ready'
-  const [lang, setLang] = useState(() => (props.locale?.getSnapshot?.()?.active?.startsWith('en') ? 'en' : 'zh'))
+  const [lang, setLang] = useState(() => (props.locale?.getSnapshot?.()?.active?.startsWith('ru') ? 'ru' : 'en'))
   const [defaultProvider, setDefaultProvider] = useState<Provider>(() => props.scope.getSnapshot().value?.provider ?? 'google')
   const [providerMessage, setProviderMessage] = useState('')
   const [providerMessageIsError, setProviderMessageIsError] = useState(false)
@@ -899,7 +900,7 @@ export function ImageGenerationSettingsCard(props: SettingsCardProps) {
   }, [open, snapshot.status, snapshot.mode])
   useEffect(() => {
     return props.locale?.subscribe?.(() => {
-      setLang(props.locale?.getSnapshot?.()?.active?.startsWith('en') ? 'en' : 'zh')
+      setLang(props.locale?.getSnapshot?.()?.active?.startsWith('ru') ? 'ru' : 'en')
     })
   }, [props.locale])
   const credentialEvents = props.credentialEvents
@@ -1011,8 +1012,8 @@ export function ImageGenerationSettingsCard(props: SettingsCardProps) {
   }
 
   const t = (keyName: DictKey, params?: Record<string, string>): string => {
-    const dict = lang === 'en' ? DICT.en : DICT.zh
-    let text: string = dict[keyName] || DICT.zh[keyName] || keyName
+    const dict = lang === 'en' ? DICT.en : DICT.ru
+    let text: string = dict[keyName] || DICT.ru[keyName] || keyName
     if (params) {
       for (const [k, v] of Object.entries(params)) {
         text = text.replace(`{${k}}`, v)
@@ -1259,7 +1260,7 @@ export function ImageGenerationSettingsCard(props: SettingsCardProps) {
 
   const addCompatChannel = (): void => {
     const id = `channel-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`
-    const label = `OpenAI 兼容 ${compatChannels.length + 2}`
+    const label = `OpenAI Compatible ${compatChannels.length + 2}`
     const channel: OpenAICompatChannel = {
       id,
       label,
@@ -2050,7 +2051,7 @@ export function ImageGenerationSettingsCard(props: SettingsCardProps) {
       <div key={target} className="dsh-ig-provider-row dsh-ig-compat-channel-row">
         <div className="dsh-ig-provider-head-row">
           <button type="button" className="dsh-ig-provider-head" aria-expanded={row.expanded} onClick={() => { updateRow(target, { expanded: !row.expanded }) }}>
-            <span className="dsh-ig-provider-name">{localizeChannelLabel(channel.label, lang === 'en' ? 'en' : 'zh')}</span>
+            <span className="dsh-ig-provider-name">{localizeChannelLabel(channel.label, lang === 'en' ? 'en' : 'ru')}</span>
             <span className={badge.className} title={badge.text}><span className="dsh-ig-badge-dot" aria-hidden="true" />{badge.text}</span>
             <span className={`dsh-ig-provider-chevron ${row.expanded ? 'dsh-ig-provider-chevron-open' : ''}`} aria-hidden="true">
               <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 6l4 4 4-4"/></svg>

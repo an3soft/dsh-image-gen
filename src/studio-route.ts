@@ -102,8 +102,8 @@ export async function serveStudio(req: IncomingMessage, res: ServerResponse, dep
         if (res.destroyed || res.writableEnded) return
         const message = watchdog.signal.aborted
           ? subscriptionChannel
-            ? `上游生成超时（订阅通道 ${String(Math.round(timeoutMs / 1000))} 秒未返回），请稍后重试；${UPSTREAM_TIMEOUT_HINT}`
-            : `上游生成超时（${String(Math.round(timeoutMs / 1000))} 秒未返回），请检查网络或代理后重试；${UPSTREAM_TIMEOUT_HINT}`
+            ? `Таймаут генерации у апстрима (канал подписки не ответил за ${String(Math.round(timeoutMs / 1000))} с); повторите позже; ${UPSTREAM_TIMEOUT_HINT}`
+            : `Таймаут генерации у апстрима (нет ответа ${String(Math.round(timeoutMs / 1000))} с); проверьте сеть или прокси и повторите; ${UPSTREAM_TIMEOUT_HINT}`
           : errorMessage(error, 'generation-failed')
         res.end(JSON.stringify({ error: message }))
       }
@@ -126,19 +126,19 @@ export async function serveStudio(req: IncomingMessage, res: ServerResponse, dep
 /** Strictly validate the small untrusted workbench wire contract. */
 export function parseStudioGenerateRequest(value: unknown): StudioGenerateRequest {
   const input = record(value)
-  if (input === undefined) throw new Error('请求格式无效')
-  if (input.mode !== 'generate' && input.mode !== 'edit') throw new Error('请选择生成类型')
-  if (!studioProvider(input.provider)) throw new Error('不支持该图像 Provider')
-  if (input.channel !== undefined && input.provider !== 'openai-compat') throw new Error('仅 OpenAI 兼容 Provider 支持选择渠道')
-  const channel = input.channel === undefined ? undefined : requiredText(input.channel, '请选择渠道', 100)
-  const prompt = requiredText(input.prompt, '请输入提示词')
-  const model = requiredText(input.model, '请选择模型', 200)
-  const ratio = requiredText(input.ratio, '请选择比例', 32)
-  const quality = requiredText(input.quality, '请选择清晰度', 32)
-  const resolution = input.resolution === undefined ? undefined : requiredText(input.resolution, '请选择分辨率', 32)
-  const generationQuality = input.generationQuality === undefined ? undefined : requiredText(input.generationQuality, '请选择生成质量', 100)
+  if (input === undefined) throw new Error('Некорректный формат запроса')
+  if (input.mode !== 'generate' && input.mode !== 'edit') throw new Error('Выберите тип генерации')
+  if (!studioProvider(input.provider)) throw new Error('Неподдерживаемый Provider изображений')
+  if (input.channel !== undefined && input.provider !== 'openai-compat') throw new Error('Выбор канала поддерживается только для Provider OpenAI Compatible')
+  const channel = input.channel === undefined ? undefined : requiredText(input.channel, 'Выберите канал', 100)
+  const prompt = requiredText(input.prompt, 'Введите промпт')
+  const model = requiredText(input.model, 'Выберите модель', 200)
+  const ratio = requiredText(input.ratio, 'Выберите соотношение', 32)
+  const quality = requiredText(input.quality, 'Выберите качество', 32)
+  const resolution = input.resolution === undefined ? undefined : requiredText(input.resolution, 'Выберите разрешение', 32)
+  const generationQuality = input.generationQuality === undefined ? undefined : requiredText(input.generationQuality, 'Выберите качество генерации', 100)
   const watermark = input.watermark === undefined ? undefined : STUDIO_WATERMARK_VALUES.find(value => value === input.watermark)
-  if (input.watermark !== undefined && watermark === undefined) throw new Error('请选择有效的水印选项')
+  if (input.watermark !== undefined && watermark === undefined) throw new Error('Выберите корректную опцию водяного знака')
   const output = input.output === undefined ? undefined : parseOutput(input.output)
   const rawReferences = Array.isArray(input.references)
     ? input.references
@@ -146,17 +146,17 @@ export function parseStudioGenerateRequest(value: unknown): StudioGenerateReques
       ? [input.reference]
       : []
   const references = rawReferences.map(parseReference)
-  if (input.mode === 'edit' && references.length === 0) throw new Error('图生图需要至少一张参考图')
-  if (references.length > 5) throw new Error('最多支持上传 5 张参考图')
+  if (input.mode === 'edit' && references.length === 0) throw new Error('Для image-to-image нужен хотя бы один референс')
+  if (references.length > 5) throw new Error('Можно загрузить не более 5 референсов')
   // A GIF edit's reference is the frame sheet; several references plus GIF output have no defined meaning.
-  if (input.mode === 'edit' && output !== undefined && references.length > 1) throw new Error('动图修改只接受一张参考拼图')
+  if (input.mode === 'edit' && output !== undefined && references.length > 1) throw new Error('Для изменения анимации принимается только одна референсная сетка')
   const workspaceRoot = typeof input.workspaceRoot === 'string' && input.workspaceRoot.trim().length > 0
     ? input.workspaceRoot.trim()
     : undefined
   let count: number | undefined
   if (input.count !== undefined) {
     if (typeof input.count !== 'number' || !Number.isInteger(input.count) || input.count < 1 || input.count > 4) {
-      throw new Error('生成数量仅支持 1 到 4 张')
+      throw new Error('Количество генераций поддерживается от 1 до 4')
     }
     count = input.count
   }
@@ -181,11 +181,11 @@ export function parseStudioGenerateRequest(value: unknown): StudioGenerateReques
 /** Shape only; the frame ranges are checked where the request fields are built, like the chat tools. */
 function parseOutput(value: unknown): GifOutputRequest {
   const output = record(value)
-  if (output === undefined || output.format !== 'gif') throw new Error('输出格式仅支持 gif')
+  if (output === undefined || output.format !== 'gif') throw new Error('Формат вывода поддерживается только gif')
   for (const field of ['frameCount', 'frameDurationMs'] as const) {
-    if (output[field] !== undefined && typeof output[field] !== 'number') throw new Error('GIF 帧参数须为数字')
+    if (output[field] !== undefined && typeof output[field] !== 'number') throw new Error('Параметры кадров GIF должны быть числами')
   }
-  const size = output.size === undefined ? undefined : requiredText(output.size, 'GIF 帧尺寸无效', 32)
+  const size = output.size === undefined ? undefined : requiredText(output.size, 'Некорректный размер кадра GIF', 32)
   return {
     format: 'gif',
     ...(typeof output.frameCount === 'number' ? { frameCount: output.frameCount } : {}),
@@ -196,17 +196,17 @@ function parseOutput(value: unknown): GifOutputRequest {
 
 function parseReference(value: unknown): StudioReference {
   const reference = record(value)
-  if (reference === undefined) throw new Error('参考图格式无效')
+  if (reference === undefined) throw new Error('Некорректный формат референса')
   if ('attachment' in reference) {
     const attachment = parseImageAttachmentRef(reference.attachment)
-    if (attachment === undefined) throw new Error('参考图附件无效')
+    if (attachment === undefined) throw new Error('Некорректное вложение референса')
     return { attachment }
   }
   if (!imageMediaType(reference.mediaType) || typeof reference.data !== 'string') {
-    throw new Error('参考图格式无效')
+    throw new Error('Некорректный формат референса')
   }
-  if (reference.data.length === 0) throw new Error('参考图内容为空')
-  if (reference.name !== undefined && typeof reference.name !== 'string') throw new Error('参考图名称无效')
+  if (reference.data.length === 0) throw new Error('Содержимое референса пусто')
+  if (reference.name !== undefined && typeof reference.name !== 'string') throw new Error('Некорректное имя референса')
   return {
     mediaType: reference.mediaType,
     data: reference.data,
@@ -217,7 +217,7 @@ function parseReference(value: unknown): StudioReference {
 function requiredText(value: unknown, message: string, maxLength?: number): string {
   if (typeof value !== 'string' || value.trim().length === 0) throw new Error(message)
   const text = value.trim()
-  if (maxLength !== undefined && text.length > maxLength) throw new Error(`${message}（最多 ${String(maxLength)} 个字符）`)
+  if (maxLength !== undefined && text.length > maxLength) throw new Error(`${message} (не более ${String(maxLength)} символов)`)
   return text
 }
 
@@ -245,7 +245,7 @@ async function readBody(req: IncomingMessage, maxBytes: number): Promise<string>
   for await (const chunk of req) {
     const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk)
     bytes += buffer.byteLength
-    if (bytes > maxBytes) throw new Error('参考图过大，请压缩后重试')
+    if (bytes > maxBytes) throw new Error('Референс слишком большой; сожмите его и повторите попытку')
     chunks.push(buffer)
   }
   return Buffer.concat(chunks).toString('utf8')

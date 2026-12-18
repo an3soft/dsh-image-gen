@@ -20,7 +20,7 @@ export function galleryGifUrl(item: GalleryItem): string | undefined {
  * while the pointer is on the tile. The thumbnail stays underneath, so a slow
  * or missing original never blanks the tile, and drags still start from it.
  */
-export function GalleryGifTile({ item, lang, hovered }: { item: GalleryItem; lang: 'zh' | 'en'; hovered: boolean }) {
+export function GalleryGifTile({ item, lang, hovered }: { item: GalleryItem; lang: 'ru' | 'en'; hovered: boolean }) {
   const url = galleryGifUrl(item)
   const [failedUrl, setFailedUrl] = useState<string>()
   if (url === undefined) return null
@@ -41,7 +41,7 @@ export interface GalleryGifPreview {
  * are at hand. An original that is gone falls back to the still attachment,
  * which the gallery's own image shows.
  */
-export function useGalleryGifPreview(item: GalleryItem | null, lang: 'zh' | 'en'): GalleryGifPreview | undefined {
+export function useGalleryGifPreview(item: GalleryItem | null, lang: 'ru' | 'en'): GalleryGifPreview | undefined {
   const [loaded, setLoaded] = useState<{ item: GalleryItem; blob: Blob }>()
   const itemRef = useRef(item)
   itemRef.current = item

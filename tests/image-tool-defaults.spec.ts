@@ -149,8 +149,8 @@ describe('image tool defaults and placeholders', () => {
     vi.spyOn(SubscriptionManager.prototype, 'generate').mockResolvedValue([{ b64_json: 'iVBORw0KGgo=' }])
     const h = harness()
     expect(await h.tool('generate_image').execute({ prompt: 'boat', provider: 'google-sub' }, h.exec)).toMatchObject({ provider: 'google-sub' })
-    await expect(h.tool('generate_image').execute({ prompt: 'boat', provider: 'grok-sub', image_size: '4K' }, h.exec)).rejects.toThrow('不支持清晰度')
-    await expect(h.tool('generate_image').execute({ prompt: 'boat', provider: 'chatgpt-sub', size: '1024x1024', aspect_ratio: '9:16' }, h.exec)).rejects.toThrow('只选一个')
+    await expect(h.tool('generate_image').execute({ prompt: 'boat', provider: 'grok-sub', image_size: '4K' }, h.exec)).rejects.toThrow('не поддерживает разрешение')
+    await expect(h.tool('generate_image').execute({ prompt: 'boat', provider: 'chatgpt-sub', size: '1024x1024', aspect_ratio: '9:16' }, h.exec)).rejects.toThrow('Выберите что-то одно')
   })
 })
 

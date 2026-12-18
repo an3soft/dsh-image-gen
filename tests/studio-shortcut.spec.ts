@@ -36,32 +36,36 @@ function sidebar(tabs: SidebarRightTab[] = [], active?: { id: string; kind: stri
 
 describe('composer studio shortcut language', () => {
   it('names the next action in both languages', () => {
-    expect(shortcutTitle('zh', false)).toBe('打开图像工作台')
-    expect(shortcutTitle('zh', true)).toBe('关闭图像工作台')
+    expect(shortcutTitle('ru', false)).toBe('Открыть Image Studio')
+    expect(shortcutTitle('ru', true)).toBe('Закрыть Image Studio')
     expect(shortcutTitle('en', false)).toBe('Open Image Studio')
     expect(shortcutTitle('en', true)).toBe('Close Image Studio')
   })
 
   it('follows a locale switch while mounted and unsubscribes on cleanup', () => {
-    const locale = localeStore('zh-CN')
+    const locale = localeStore('ru-RU')
     const store = shortcutLangStore(locale)
     const listener = vi.fn()
     const unsubscribe = store.subscribe(listener)
-    expect(store.getSnapshot()).toBe('zh')
+    expect(store.getSnapshot()).toBe('ru')
 
     locale.switchTo('en-US')
     expect(listener).toHaveBeenCalledTimes(1)
     expect(store.getSnapshot()).toBe('en')
 
     locale.switchTo('zh-CN')
-    expect(store.getSnapshot()).toBe('zh')
+    expect(store.getSnapshot()).toBe('en')
+
+    locale.switchTo('ru-RU')
+    expect(store.getSnapshot()).toBe('ru')
+    expect(listener).toHaveBeenCalledTimes(3)
     unsubscribe()
     expect(locale.listeners.size).toBe(0)
   })
 
-  it('falls back to Chinese without a locale service', () => {
+  it('falls back to English without a locale service', () => {
     const store = shortcutLangStore(undefined)
-    expect(store.getSnapshot()).toBe('zh')
+    expect(store.getSnapshot()).toBe('en')
     expect(() => store.subscribe(() => {})()).not.toThrow()
   })
 })
@@ -108,13 +112,13 @@ describe('composer studio shortcut button', () => {
   )
 
   it('renders an icon only, with the localized tooltip as its accessible name', () => {
-    const zh = render({ locale: localeStore('zh-CN') })
-    expect(zh).toContain('<svg')
-    expect(zh).toContain('title="打开图像工作台"')
-    expect(zh).toContain('aria-label="打开图像工作台"')
-    expect(zh).not.toMatch(/<span|>图像</)
+    const ru = render({ locale: localeStore('ru-RU') })
+    expect(ru).toContain('<svg')
+    expect(ru).toContain('title="Открыть Image Studio"')
+    expect(ru).toContain('aria-label="Открыть Image Studio"')
+    expect(ru).not.toMatch(/<span|>Image Studio</)
 
-    const en = render({ locale: localeStore('en-US') })
+    const en = render({ locale: localeStore('zh-CN') })
     expect(en).toContain('title="Open Image Studio"')
     expect(en).not.toContain('>Image<')
   })

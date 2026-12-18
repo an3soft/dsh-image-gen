@@ -2,7 +2,7 @@
 import { createHash } from 'node:crypto'
 import type { Context } from '@deepseek-ai/cordis'
 import type { ImageAttachmentRef, ImageMediaType } from '@deepseek-ai/dsh-attachment'
-import type {} from '@deepseek-ai/dsh-client-connection'
+import type { ConnectionRequestRejection, ConnectionTrustRequest } from '@deepseek-ai/dsh-client-connection'
 import type { WebRoute } from '@deepseek-ai/dsh-host-webserver'
 import type { SettingsForms } from '@deepseek-ai/dsh-settings'
 import { defineTool, type ToolResult } from '@deepseek-ai/dsh-tools'
@@ -335,7 +335,7 @@ export function apply(ctx: Context, config: Config = {}): void {
   let webAdmission: WebAdmission | undefined
   const getWebAdmission = () => resolveWebAdmission(webAdmission, current().requireHostAdmission === true)
   ctx.inject(['connection'], (connectionCtx: Context) => {
-    const check: WebAdmission = request => connectionCtx.connection.requestRejection(request)
+    const check = connectionAdmission(connectionCtx.connection as unknown as HostConnectionAdmission)
     webAdmission = check
     return () => { if (webAdmission === check) webAdmission = undefined }
   })
@@ -646,7 +646,7 @@ export function apply(ctx: Context, config: Config = {}): void {
       ? 'Note for the user: frame_count/frame_duration_ms only apply to a GIF, so they were not sent with this SVG request.'
       : undefined
     const quality = active.provider === 'openai-compat' ? compatRequestQuality(requestConfig, args.quality) : active.provider === 'openai' ? args.quality : undefined
-    if (active.provider === 'openai' && quality !== undefined && !officialQualityOptions(active.model).some(option => option.value === quality)) throw new Error('该 OpenAI 模型不支持所选生成质量')
+    if (active.provider === 'openai' && quality !== undefined && !officialQualityOptions(active.model).some(option => option.value === quality)) throw new Error('Эта модель OpenAI не поддерживает выбранное качество генерации')
     // A GIF channel's frame controls and a configured pixel size do not apply
     // to a vector document, so an SVG request leaves them out.
     const channelExtras = svgRequested && channelExtraBody !== undefined
@@ -927,7 +927,7 @@ export function apply(ctx: Context, config: Config = {}): void {
           else validateOfficialSize(active.model, editSize)
         }
         const quality = active.provider === 'openai-compat' ? compatRequestQuality(requestConfig, args.quality) : active.provider === 'openai' ? args.quality : undefined
-        if (active.provider === 'openai' && quality !== undefined && !officialQualityOptions(active.model).some(option => option.value === quality)) throw new Error('该 OpenAI 模型不支持所选生成质量')
+        if (active.provider === 'openai' && quality !== undefined && !officialQualityOptions(active.model).some(option => option.value === quality)) throw new Error('Эта модель OpenAI не поддерживает выбранное качество генерации')
         const xaiExtraBody = active.provider === 'xai' ? xaiToolParameters({ ...(args.aspect_ratio !== undefined ? { aspectRatio: args.aspect_ratio } : {}), ...(args.image_size !== undefined ? { imageSize: args.image_size } : {}), ...(args.size !== undefined ? { size: args.size } : {}) }) : undefined
         const editRequest = { transport, strictImageDownloads: requestConfig.strictImageDownloads === true, apiKey: credential, baseURL: active.baseURL, model: active.model, prompt: args.prompt, sourceImages, ...(active.provider === 'xai' || editSize === undefined ? {} : { size: editSize }), ...(quality === undefined ? {} : { quality }), maxBytes: ctx.attachments.imageLimits.maxImageBytes, signal: exec.signal, ...(editExtraBody === undefined ? {} : { extraBody: editExtraBody }), ...(active.provider === 'openai-compat' ? { editFormat: active.editFormat, editExtra: active.editExtra, editSizeMode: requestConfig.openaiCompatEditSizeMode ?? 'auto', editResponseFormat: 'auto' as const, onResponseFormatRetry: (status: number) => { ctx.logger.warn('dsh-image-gen: openai-compatible relay rejected response_format=b64_json (' + String(status) + '); retrying without it') } } : active.provider === 'xai' ? { editFormat: 'xaiJson' as const, ...(xaiExtraBody === undefined ? {} : { extraBody: xaiExtraBody }) } : {}) }
         // ModelScope edits poll for minutes, so the configured cloud timeout
@@ -984,13 +984,13 @@ export function apply(ctx: Context, config: Config = {}): void {
         missingCount: { type: 'integer', required: true },
       } },
       render: (_args: unknown, value: LayerResult) => [{ type: 'text' as const,
-        text: `已保存 ${value.imageCount} 张 PNG 到 ${value.directory}。图层顺序和坐标见 ${value.manifest}。`
-          + (value.missingCount > 0 ? `另有 ${value.missingCount} 张未能保存，清单的 missing 里记下了原因和 24 小时内有效的下载链接。` : '') }],
+        text: `Сохранено PNG: ${value.imageCount} в ${value.directory}. Порядок слоёв и координаты — в ${value.manifest}.`
+          + (value.missingCount > 0 ? `Ещё ${value.missingCount} не удалось сохранить; в поле missing манифеста записаны причины и ссылки на скачивание, действительные 24 часа.` : '') }],
     },
     async execute(rawArgs, exec): Promise<LayerResult> {
       const args = cleanImageToolArgs(rawArgs)
       const workspaceRoot = exec.agent?.session.header.cwd
-      if (!workspaceRoot) throw new Error('请先打开工作区以保存拆分后的图层。')
+      if (!workspaceRoot) throw new Error('Сначала откройте рабочее пространство, чтобы сохранить разделённые слои.')
       const config = current()
       const active = resolveProvider(withProviderOverrides(config, 'seedream', args.model))
       if (active.provider !== 'seedream') throw new Error('Seedream configuration unavailable')
@@ -1001,7 +1001,7 @@ export function apply(ctx: Context, config: Config = {}): void {
         ...(args.source_attachment_id ? { sourceAttachmentId: args.source_attachment_id } : {}),
         ...(args.source_path ? { sourcePath: args.source_path } : {}),
       })
-      if (references.length !== 1 || !references[0]) throw new Error('图层拆分每次只接受一张图片，请指定要拆分的参考图。')
+      if (references.length !== 1 || !references[0]) throw new Error('Разбиение на слои каждый раз принимает только одно изображение; укажите референс для разбиения.')
       // One call returns up to 100 images, so it gets the long (GIF) budget; the
       // downloads that follow are timed per file, never against this budget.
       return decomposeSeedreamLayers({
@@ -1016,10 +1016,10 @@ export function apply(ctx: Context, config: Config = {}): void {
 
   ctx.tools.register(defineTool({
     name: 'find_inspiration',
-    description: 'Search the bundled inspiration libraries for ready-made image prompts: the handdraw-style cookbook (styles 风格, layouts 排版, theme colors 单色) plus the awesome-gpt-image-2 example set. Use before generate_image whenever the user wants a specific art style, layout template, or theme color, mentions a numbered style like 风格 #123, or asks for reference or example prompts. Each hit carries a full prompt reusable with generate_image; handdraw style prompts contain a 主题 placeholder to replace with the user\'s topic, and may be combined with a layout and a theme-color prompt.',
+    description: 'Search the bundled inspiration libraries for ready-made image prompts: the handdraw-style cookbook (styles «Стиль», layouts «Вёрстка», theme colors «Монохром») plus the awesome-gpt-image-2 example set. Use before generate_image whenever the user wants a specific art style, layout template, or theme color, mentions a numbered style like «Стиль #123», or asks for reference or example prompts. Each hit carries a full prompt reusable with generate_image; handdraw style prompts contain a «Тема» placeholder to replace with the user\'s topic, and may be combined with a layout and a theme-color prompt.',
     parameters: {
       query: { type: 'string', description: 'Keyword matched against titles, prompts, categories, and style/scene tags; Chinese or English. Omit to sample what a library offers.' },
-      category: { type: 'string', description: 'Optional exact category filter, for example "风格 · D 日本作者 / 当代插画体系", "排版 · 信息图", or "单色 · 中性色系".' },
+      category: { type: 'string', description: 'Optional exact category filter, for example "Стиль · D Японские авторы / современная иллюстрация", "Вёрстка · инфографика", or "Монохром · нейтральные тона".' },
       source: { type: 'string', enum: ['all', 'handraw-style', 'awesome-gpt-image-2'], description: 'Optional single library to search; omit (or use all) to search both.' },
       limit: { type: 'integer', description: 'Optional maximum number of hits to return, 1-20 (default 8).' },
     },
@@ -1255,6 +1255,23 @@ async function saveGeneratedSvg(
   }
   deliverableNote?.(exec, [value], [prompt])
   return value
+}
+
+interface HostConnectionAdmission {
+  requestRejection?: (request: ConnectionTrustRequest) => ConnectionRequestRejection
+  admit?: (request: ConnectionTrustRequest) => { readonly peer?: unknown } | { readonly rejection?: 401 | 403 | 503 }
+}
+
+/** Older hosts reject a request directly; DSH 0.3 replaced that check with `admit()` returning a Peer or a status. */
+function connectionAdmission(connection: HostConnectionAdmission): WebAdmission {
+  return request => {
+    if (typeof connection.requestRejection === 'function') return connection.requestRejection(request)
+    if (typeof connection.admit === 'function') {
+      const admission = connection.admit(request)
+      return 'rejection' in admission ? admission.rejection : undefined
+    }
+    return 503
+  }
 }
 
 function imagePresentation(result: ToolResult) {

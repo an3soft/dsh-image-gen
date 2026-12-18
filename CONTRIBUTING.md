@@ -1,8 +1,14 @@
-# Contributing
+# Участие в разработке
 
-Bug reports should include the DSH version, Node version, selected image provider & model, and the complete redacted tool error. Never include an API key.
+## Происхождение и авторство
 
-Before opening a pull request, run:
+Исходный проект создан [shanliuling](https://github.com/shanliuling); исходный репозиторий — [shanliuling/dsh-image-gen](https://github.com/shanliuling/dsh-image-gen). Этот репозиторий является только русской локализацией (перевод интерфейса, документации и библиотеки вдохновения), а не самостоятельным проектом. Авторские права сохраняются за исходным автором (см. [LICENSE](LICENSE)).
+
+Ошибки и проблемы следует сообщать в [Issues исходного репозитория](https://github.com/shanliuling/dsh-image-gen/issues). Исправления логики и общие Pull Request также лучше направлять туда; в форке локализации принимаются только изменения перевода.
+
+В сообщении об ошибке укажите версию DSH, версию Node.js, выбранного Provider и модель генерации, а также полный текст ошибки инструмента без секретов. Никогда не прикладывайте API-ключ.
+
+Перед отправкой Pull Request выполните:
 
 ```sh
 pnpm install
@@ -12,17 +18,14 @@ pnpm run build
 pnpm run pack:check
 ```
 
-Keep provider adapters in `src/google.ts` and `src/openai-compatible.ts`, shared constants in `src/shared.ts`, DSH registration in `src/index.ts`, and browser presentation in `src/client/index.tsx`.
+Адаптеры Provider держите в `src/google.ts` и `src/openai-compatible.ts`, общие константы — в `src/shared.ts`, регистрацию DSH — в `src/index.ts`, браузерное представление — в `src/client/index.tsx`.
 
+## Заметки для сопровождающих
 
-## Maintainer notes
+Сохранение настроек на современном DSH требует фактически загружаемого `@deepseek-ai/schemastery >=3.18.4 <4`. Карточка настроек различает состояния: идёт загрузка, хост не предоставил формы настроек, удалённое подключение не может сохранить и зависимости несовместимы; интерфейсы настроек старого DSH по-прежнему сохраняются. При обновлении зависимостей проверяйте фактические зависимости в profile, где установлен плагин, а не только в каталоге исходников.
 
-Saving settings on modern DSH requires the actually loaded `@deepseek-ai/schemastery >=3.18.4 <4`. The card distinguishes loading, missing host forms, remote connections that cannot persist, and incompatible schemas. Legacy DSH settings interfaces are retained. Check the dependencies resolved in the plugin profile when updating, as well as those in the source checkout.
+`test:package` требует доступа к сети: во временном каталоге устанавливаются tarball текущей сборки плагина и закреплённые опубликованные сервисы настроек DSH 0.2 указанной версии; через реальный рендеринг React проверяются состояние карточки и встроенный обработчик сохранения, запись файлов конфигурации, повторное открытие формы и чтение после перезапуска хоста, а также понятное сообщение об отказе со старым schemastery. API генерации изображений, DOM браузера и RPC-транспорт в этот тест не входят; CI выполняет его на Windows и Linux.
 
-`test:package` requires network access. It installs the current build's tarball and pinned published DSH 0.2 settings services in a temporary directory, then uses real React rendering to verify card state, the bundled save handler, profile file persistence, a fresh form, host restart, and actionable refusal with old schemastery. Image APIs, browser DOM, and RPC transport are outside this test. CI runs it on Windows and Linux.
+Собранные рабочие файлы (`lib/index.js`, `lib/client.js` и `lib/types/**/*.d.ts`) закоммичены в репозиторий, чтобы установка напрямую из Git не требовала скрипта сборки и разрешения `allowBuilds`. Скрипта `prepare` больше нет; после изменения `src` выполните `pnpm run build` и включите обновлённые собранные файлы в коммит. Обычный `pnpm install` их автоматически не пересобирает.
 
-### 维护者说明（中文）
-
-新 DSH 的设置保存需要实际加载的 `@deepseek-ai/schemastery >=3.18.4 <4`。设置卡会区分加载中、宿主未提供设置、远程连接不可保存及依赖不兼容；旧 DSH 的设置接口仍保留。更新依赖时应检查插件所在 profile 的实际依赖，而不只检查源码目录。
-
-`test:package` 需要网络，会在临时目录安装当前构建的插件 tarball 和指定版本的 DSH 0.2 设置服务，通过真实 React 渲染验证卡片状态和保存处理、配置文件写入、重新打开表单和宿主重启后的读取，并验证旧 schemastery 的明确拒绝提示。图片 API、浏览器 DOM 和 RPC 传输不属于此测试；CI 同时在 Windows 和 Linux 执行。
+При следующих изменениях `src` нужно не забывать запускать `pnpm run build` и коммитить обновлённые `lib/index.js`, `lib/client.js` и `lib/types/**/*.d.ts`, иначе установка из репозитория будет ставить старую сборку.

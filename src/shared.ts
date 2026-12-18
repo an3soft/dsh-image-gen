@@ -282,7 +282,7 @@ export function openAICompatKeyRef(channelId: string): string {
 export function resolveOpenAICompatChannels(source: OpenAICompatChannelSource): OpenAICompatChannel[] {
   const legacy: OpenAICompatChannel = {
     id: DEFAULT_OPENAI_COMPAT_CHANNEL_ID,
-    label: source.openaiCompatLabel?.trim() || 'OpenAI 兼容',
+    label: source.openaiCompatLabel?.trim() || 'OpenAI Compatible',
     keyRef: OPENAI_COMPAT_API_KEY_ENV,
     baseURL: source.openaiCompatBaseURL ?? '',
     model: source.openaiCompatModel ?? '',
@@ -306,7 +306,7 @@ export function resolveOpenAICompatChannels(source: OpenAICompatChannelSource): 
     const storedKeyRef = typeof entry.keyRef === 'string' ? entry.keyRef.trim() : ''
     channels.push({
       id,
-      label: typeof entry.label === 'string' && entry.label.trim().length > 0 ? entry.label.trim() : `OpenAI 兼容 ${index + 2}`,
+      label: typeof entry.label === 'string' && entry.label.trim().length > 0 ? entry.label.trim() : `OpenAI Compatible ${index + 2}`,
       keyRef: /^DSH_IMAGE_GEN_OPENAI_COMPAT_KEY_[A-Z0-9_]+$/.test(storedKeyRef) ? storedKeyRef : openAICompatKeyRef(id),
       baseURL: typeof entry.baseURL === 'string' ? entry.baseURL : '',
       model: typeof entry.model === 'string' ? entry.model : '',
@@ -424,15 +424,15 @@ export function cloudCredentialRef(provider: ImageProvider): string | undefined 
 export const PROVIDER_DISPLAY_NAMES: Record<ImageProvider, string> = {
   google: 'Google Gemini',
   openai: 'OpenAI',
-  'openai-compat': 'OpenAI 兼容',
+  'openai-compat': 'OpenAI Compatible',
   seedream: 'Seedream',
   dashscope: 'DashScope',
   xai: 'xAI Grok',
-  zhipu: '智谱 GLM',
+  zhipu: 'Zhipu GLM',
   comfyui: 'ComfyUI',
-  'chatgpt-sub': 'ChatGPT 订阅',
-  'grok-sub': 'Grok 订阅',
-  'google-sub': 'Google 订阅',
+  'chatgpt-sub': 'Подписка ChatGPT',
+  'grok-sub': 'Подписка Grok',
+  'google-sub': 'Подписка Google',
 }
 
 /** English provider names for English UI and English messages. */
@@ -450,17 +450,17 @@ export const PROVIDER_ENGLISH_NAMES: Record<ImageProvider, string> = {
   'google-sub': 'Google Subscription',
 }
 
-/** Default channel names are generated in Chinese; show them in the UI language. Names the user typed pass through. */
-export function localizeChannelLabel(label: string, lang: 'zh' | 'en'): string {
-  const match = lang === 'en' ? /^OpenAI 兼容(?: (\d+))?$/.exec(label) : null
-  return match === null ? label : PROVIDER_ENGLISH_NAMES['openai-compat'] + (match[1] === undefined ? '' : ' ' + match[1])
+/** Default channel names are language-neutral; normalize legacy defaults to the UI language. Names the user typed pass through. */
+export function localizeChannelLabel(label: string, lang: 'ru' | 'en'): string {
+  const match = /^(?:OpenAI \u517c\u5bb9|OpenAI Compatible)(?: (\d+))?$/.exec(label)
+  return match === null ? label : (lang === 'en' ? PROVIDER_ENGLISH_NAMES['openai-compat'] : PROVIDER_DISPLAY_NAMES['openai-compat']) + (match[1] === undefined ? '' : ' ' + match[1])
 }
 
 /** Display names for the subscription providers, separate from the BYOK table. */
 export const SUBSCRIPTION_PROVIDER_DISPLAY_NAMES: Record<SubscriptionProvider, string> = {
-  'chatgpt-sub': 'ChatGPT 订阅',
-  'grok-sub': 'Grok 订阅',
-  'google-sub': 'Google 订阅',
+  'chatgpt-sub': 'Подписка ChatGPT',
+  'grok-sub': 'Подписка Grok',
+  'google-sub': 'Подписка Google',
 }
 
 /** One selectable output option exposed by a provider profile. */

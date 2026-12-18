@@ -7,7 +7,7 @@ import { loadCachedInspirationCatalog, saveCachedInspirationCatalog } from './in
 import {
   BAOYU_COMPOSER_SOURCE_ID,
   BAOYU_DEFAULT_SELECTION,
-  BAOYU_LABELS_ZH,
+  BAOYU_LABELS_RU,
   BAOYU_MOODS,
   BAOYU_PALETTES,
   BAOYU_RENDERINGS,
@@ -19,7 +19,7 @@ import {
 } from '../baoyu-compose.js'
 import type { LocaleService } from './gallery-view.js'
 
-type Language = 'zh' | 'en'
+type Language = 'ru' | 'en'
 
 const FAVORITES_STORAGE_KEY = 'dsh-ig-inspiration-favorites'
 
@@ -42,85 +42,85 @@ function saveInspirationFavorites(favorites: Set<string>): void {
   } catch { /* best effort */ }
 }
 
-const TAG_MAP_ZH: Record<string, string> = {
-  // ── 全部分类 (Categories) ──────────────────────────
-  'Architecture & Spaces': '建筑空间',
-  'Brand & Logos': '品牌 Logo',
-  'Characters & People': '角色人物',
-  'Charts & Infographics': '图表信息图',
-  'Documents & Publishing': '文档出版',
-  'History & Classical Themes': '历史古典',
-  'Illustration & Art': '插画艺术',
-  'Other Use Cases': '其他案例',
-  'Photography & Realism': '摄影写真',
-  'Posters & Typography': '海报排版',
-  'Products & E-commerce': '产品电商',
-  'Scenes & Storytelling': '场景故事',
-  'UI & Interfaces': 'UI 界面',
+const TAG_MAP_RU: Record<string, string> = {
+  // ── Все категории (Categories) ──────────────────────────
+  'Architecture & Spaces': 'Архитектура и пространства',
+  'Brand & Logos': 'Бренды и логотипы',
+  'Characters & People': 'Персонажи и люди',
+  'Charts & Infographics': 'Диаграммы и инфографика',
+  'Documents & Publishing': 'Документы и издательство',
+  'History & Classical Themes': 'История и классика',
+  'Illustration & Art': 'Иллюстрация и искусство',
+  'Other Use Cases': 'Прочие кейсы',
+  'Photography & Realism': 'Фотография и реализм',
+  'Posters & Typography': 'Постеры и типографика',
+  'Products & E-commerce': 'Продукты и e-commerce',
+  'Scenes & Storytelling': 'Сцены и сторителлинг',
+  'UI & Interfaces': 'UI-интерфейсы',
 
-  // ── 全部风格 (Styles) ──────────────────────────────
-  '3D': '3D 渲染',
-  'Architecture': '建筑空间',
-  'Brand': '品牌视觉',
-  'Character': '角色人物',
-  'Characters': '人物群像',
-  'Charts': '图表图解',
-  'Classical': '古典艺术',
-  'Documents': '文档出版',
-  'History': '历史人文',
-  'Illustration': '插画手绘',
-  'Infographic': '信息图表',
-  'Photography': '摄影写真',
-  'Poster': '海报封面',
-  'Product': '产品设计',
-  'Products': '商业产品',
-  'Realistic': '写实逼真',
-  'Scenes': '场景概念',
-  'UI': 'UI 界面',
+  // ── Все стили (Styles) ──────────────────────────────
+  '3D': '3D-рендер',
+  'Architecture': 'Архитектура',
+  'Brand': 'Бренд-визуал',
+  'Character': 'Персонажи',
+  'Characters': 'Группы персонажей',
+  'Charts': 'Диаграммы',
+  'Classical': 'Классическое искусство',
+  'Documents': 'Документы и издательство',
+  'History': 'История и культура',
+  'Illustration': 'Иллюстрация от руки',
+  'Infographic': 'Инфографика',
+  'Photography': 'Фотография и реализм',
+  'Poster': 'Постеры и обложки',
+  'Product': 'Продуктовый дизайн',
+  'Products': 'Коммерческие продукты',
+  'Realistic': 'Реализм',
+  'Scenes': 'Концепт-сцены',
+  'UI': 'UI-интерфейсы',
 
-  // ── 全部场景 (Scenes) ──────────────────────────────
-  'Commerce': '商业电商',
-  'Creative': '创意设计',
-  'Education': '教育科普',
-  'Fashion': '时尚潮流',
-  'Food': '美食餐饮',
-  'Social': '社媒传播',
-  'Story': '故事剧情',
-  'Tech': '科技未来',
-  'Travel': '旅游出行',
+  // ── Все сцены (Scenes) ──────────────────────────────
+  'Commerce': 'Коммерция и e-commerce',
+  'Creative': 'Креативный дизайн',
+  'Education': 'Образование и популяризация',
+  'Fashion': 'Мода и тренды',
+  'Food': 'Еда и рестораны',
+  'Social': 'Соцсети',
+  'Story': 'Сюжет и история',
+  'Tech': 'Технологии и будущее',
+  'Travel': 'Путешествия',
 
-  // ── 兼顾其他常见标签与测试用例 ────────────────────────
-  'Art': '艺术创作',
-  'Minimalist': '极简主义',
-  'Vintage': '复古胶片',
-  'Cyberpunk': '赛博朋克',
-  'Anime': '二次元日系',
-  'Watercolor': '水彩手绘',
-  'Oil Painting': '油画质感',
+  // ── Прочие частые теги и тестовые случаи ────────────────────────
+  'Art': 'Художественное творчество',
+  'Minimalist': 'Минимализм',
+  'Vintage': 'Винтажная плёнка',
+  'Cyberpunk': 'Киберпанк',
+  'Anime': 'Аниме',
+  'Watercolor': 'Акварель',
+  'Oil Painting': 'Масляная живопись',
 }
 
 function translateTag(name: string, lang: Language): string {
-  if (lang !== 'zh') return name
-  return TAG_MAP_ZH[name] ?? name
+  if (lang !== 'ru') return name
+  return TAG_MAP_RU[name] ?? name
 }
 
 const COPY = {
-  zh: {
-    kicker: 'Prompt inspiration', title: '灵感素材', subtitle: '从公开案例中找构图、质感和文字处理，再带回工作台继续调整。',
-    refresh: '检查更新', refreshing: '正在更新…', clearCache: '清理缓存', clearingCache: '正在清理…', cacheCleared: '已清空本地图片缓存', cacheClearFailed: '清理缓存失败', clearCacheRestart: '后端未就绪，请重启 DSH 后生效',
-    clearModalTitle: '清理本地图片缓存？', clearModalDesc: '将删除本地保存的灵感素材图片以释放磁盘空间。案例列表、Prompt 和您的收藏夹不会受到任何影响，后续浏览时会自动重新拉取。', cancel: '取消', confirmClear: '确认清理',
-    allCategories: '全部分类', allStyles: '全部风格', allScenes: '全部场景', categoryNav: '分类导航',
-    search: '搜索案例、Prompt、风格…', results: '找到 {count} 个案例', noResults: '没有匹配的素材，换个关键词或筛选条件试试。',
-    selectHint: '选择一张素材，查看完整 Prompt 并带回工作台。', prompt: '完整 Prompt', copy: '复制 Prompt', copied: '已复制', use: '使用这个 Prompt', source: '查看原来源',
-    useReference: '提示词 + 参考图', referenceLoading: '获取参考图中…', referenceFailed: '参考图获取失败，请重试',
-    loading: '正在读取素材库…', loadFailed: '素材库读取失败，请稍后重试。', copyFailed: '复制失败', retry: '重新加载', imageFailed: '图片暂时无法读取', featured: '精选', updated: '素材已更新（{count} 条）', updateFailed: '更新失败，仍在使用当前内置素材。',
-    allLoaded: '已展示全部 {count} 个案例', onlyFavorites: '仅看收藏', noFavorites: '暂无收藏的灵感案例，浏览时点击星标即可收藏。',
-    favorite: '收藏', favorited: '已收藏', zoomHint: '点击放大查看', close: '关闭',
-    composeTab: '宝玉维度组合',
-    composeHint: '五个维度自由拼接封面 Prompt，数据源自宝玉封图 skill（JimLiu/baoyu-skills，MIT）。',
-    composeType: '类型', composePalette: '色板', composeRendering: '渲染', composeText: '文字', composeMood: '情绪',
-    composeTitleLabel: '标题文字', composeTitlePlaceholder: '输入封面标题（文字层级含标题时必填）', composeTitleRequired: '该文字层级需要先填写标题。',
-    composeRandomize: '随机组合', composeUse: '用此 Prompt 去生成', composeCombos: '共 {count} 种组合', composePreview: '拼接结果预览',
+  ru: {
+    kicker: 'Вдохновение Prompt', title: 'Материалы для вдохновения', subtitle: 'Ищите композицию, фактуру и работу с текстом в публичных кейсах, а затем возвращайте идею в Studio для доработки.',
+    refresh: 'Проверить обновления', refreshing: 'Обновление…', clearCache: 'Очистить кэш', clearingCache: 'Очистка…', cacheCleared: 'Локальный кэш изображений очищен', cacheClearFailed: 'Не удалось очистить кэш', clearCacheRestart: 'Бэкенд не готов, перезапустите DSH',
+    clearModalTitle: 'Очистить локальный кэш изображений?', clearModalDesc: 'Локально сохранённые изображения вдохновения будут удалены для освобождения места. Список кейсов, Prompt и ваши закладки не затронуты; при следующем просмотре изображения загрузятся заново.', cancel: 'Отмена', confirmClear: 'Очистить',
+    allCategories: 'Все категории', allStyles: 'Все стили', allScenes: 'Все сцены', categoryNav: 'Навигация по категориям',
+    search: 'Поиск кейсов, Prompt, стилей…', results: 'Найдено кейсов: {count}', noResults: 'Подходящих материалов нет. Попробуйте другое слово или фильтр.',
+    selectHint: 'Выберите материал, чтобы увидеть полный Prompt и перенести его в Studio.', prompt: 'Полный Prompt', copy: 'Копировать Prompt', copied: 'Скопировано', use: 'Использовать этот Prompt', source: 'Открыть источник',
+    useReference: 'Промпт + референс', referenceLoading: 'Загрузка референса…', referenceFailed: 'Не удалось загрузить референс; повторите попытку',
+    loading: 'Загрузка библиотеки…', loadFailed: 'Не удалось загрузить библиотеку; повторите позже.', copyFailed: 'Не удалось скопировать', retry: 'Перезагрузить', imageFailed: 'Изображение временно недоступно', featured: 'Избранное', updated: 'Библиотека обновлена (записей: {count})', updateFailed: 'Обновление не удалось; используется встроенная библиотека.',
+    allLoaded: 'Показаны все кейсы ({count})', onlyFavorites: 'Только избранное', noFavorites: 'Пока нет избранных кейсов; нажмите звёздочку при просмотре, чтобы сохранить.',
+    favorite: 'В Избранное', favorited: 'В Избранном', zoomHint: 'Нажмите, чтобы увеличить', close: 'Закрыть',
+    composeTab: 'Композитор Baoyu',
+    composeHint: 'Свободная комбинация пяти измерений для создания Prompt обложки; данные из навыка обложек Baoyu (JimLiu/baoyu-skills, MIT).',
+    composeType: 'Тип', composePalette: 'Палитра', composeRendering: 'Рендеринг', composeText: 'Текст', composeMood: 'Настроение',
+    composeTitleLabel: 'Заголовок', composeTitlePlaceholder: 'Введите заголовок обложки (обязателен, если уровень текста содержит заголовок)', composeTitleRequired: 'Для этого уровня текста сначала введите заголовок.',
+    composeRandomize: 'Случайная комбинация', composeUse: 'Сгенерировать с этим Prompt', composeCombos: 'Комбинаций: {count}', composePreview: 'Предпросмотр собранного Prompt',
   },
   en: {
     kicker: 'Prompt inspiration', title: 'Inspiration', subtitle: 'Explore public examples, then bring a prompt back to Studio to make it your own.',
@@ -141,10 +141,10 @@ const COPY = {
   },
 } as const
 
-type CopyKey = keyof typeof COPY.zh
+type CopyKey = keyof typeof COPY.ru
 
 export const InspirationView: FC<{ locale?: LocaleService | undefined; onUsePrompt(prompt: string): void; onUseReference?: ((file: File, prompt: string) => void) | undefined }> = ({ locale, onUsePrompt, onUseReference }) => {
-  const [language, setLanguage] = useState<Language>(() => locale?.getSnapshot?.().active?.startsWith('en') ? 'en' : 'zh')
+  const [language, setLanguage] = useState<Language>(() => locale?.getSnapshot?.().active?.startsWith('ru') ? 'ru' : 'en')
   const [catalog, setCatalog] = useState<InspirationCatalog | null>(null)
   const [activeSourceId, setActiveSourceId] = useState('')
   const [baoyuSelection, setBaoyuSelection] = useState<BaoyuSelection>(BAOYU_DEFAULT_SELECTION)
@@ -172,11 +172,11 @@ export const InspirationView: FC<{ locale?: LocaleService | undefined; onUseProm
 
   useEffect(() => {
     if (!locale?.subscribe) return
-    return locale.subscribe(() => setLanguage(locale.getSnapshot?.().active?.startsWith('en') ? 'en' : 'zh'))
+    return locale.subscribe(() => setLanguage(locale.getSnapshot?.().active?.startsWith('ru') ? 'ru' : 'en'))
   }, [locale])
 
   const t = (key: CopyKey, values?: Record<string, string>) => {
-    let value: string = COPY[language][key] ?? COPY.zh[key]
+    let value: string = COPY[language][key] ?? COPY.ru[key]
     for (const [name, replacement] of Object.entries(values ?? {})) value = value.replace(`{${name}}`, replacement)
     return value
   }
@@ -293,14 +293,14 @@ export const InspirationView: FC<{ locale?: LocaleService | undefined; onUseProm
   useEffect(() => setVisibleLimit(60), [search, category, style, scene, onlyFavorites])
   const visibleCases = matchingCases.slice(0, visibleLimit)
 
-  // 每个分类在当前筛选下的命中数：驱动导航芯片的计数与可用性
+  // Число совпадений каждой категории при текущем фильтре: используется для счётчиков и доступности навигационных чипов.
   const categoryCounts = useMemo(() => {
     const counts = new Map<string, number>()
     for (const item of matchingCases) counts.set(item.category, (counts.get(item.category) ?? 0) + 1)
     return counts
   }, [matchingCases])
 
-  // 可见案例按分类分组（沿用素材库的分类顺序），渲染成带粘性标题的“样例区”
+  // Видимые кейсы сгруппированы по категориям (в порядке категорий библиотеки) и отрисованы как «секции примеров» с закреплёнными заголовками.
   const visibleGroups = useMemo(() => {
     if (source === null) return []
     const byCategory = new Map<string, InspirationCase[]>()
@@ -316,7 +316,7 @@ export const InspirationView: FC<{ locale?: LocaleService | undefined; onUseProm
   }, [source, visibleCases])
   const visibleGroupSignature = visibleGroups.map(group => group.name).join('\u0000')
 
-  // 点击导航：清掉单分类下拉（保证目标区可见），等待筛选与虚拟列表补齐后平滑滚动
+  // Клик по навигации: сбрасываем выпадающий фильтр одной категории (чтобы целевая секция была видна) и после заполнения фильтра и виртуального списка плавно прокручиваем.
   const jumpToCategory = (name: string) => {
     if (category !== '') setCategory('')
     setPendingJump(name)
@@ -337,7 +337,7 @@ export const InspirationView: FC<{ locale?: LocaleService | undefined; onUseProm
     return () => cancelAnimationFrame(raf)
   }, [pendingJump, matchingCases, visibleLimit])
 
-  // 滚动监听：当前停留在视口上部的样例区即为导航高亮项
+  // Отслеживание прокрутки: секция примера в верхней части окна становится активным пунктом навигации.
   useEffect(() => {
     const root = listRef.current
     if (root === null) return
@@ -353,7 +353,7 @@ export const InspirationView: FC<{ locale?: LocaleService | undefined; onUseProm
     return () => observer.disconnect()
   }, [visibleGroupSignature])
 
-  // 现代感应式无限滚动：滑近底部时自动追加批次
+  // Современная бесконечная прокрутка: при приближении к низу автоматически добавляется очередная порция.
   useEffect(() => {
     const el = sentinelRef.current
     if (!el) return
@@ -369,7 +369,7 @@ export const InspirationView: FC<{ locale?: LocaleService | undefined; onUseProm
     return () => observer.disconnect()
   }, [matchingCases.length, visibleCases.length])
 
-  // ESC 关闭大图预览
+  // ESC закрывает увеличенный просмотр.
   useEffect(() => {
     if (lightboxCase === null) return
     const onKeyDown = (e: KeyboardEvent) => {
@@ -654,7 +654,7 @@ export const InspirationView: FC<{ locale?: LocaleService | undefined; onUseProm
       </>}
     </>}
 
-    {/* 大图弹窗全屏查看 (Lightbox Modal) */}
+    {/* Полноэкранный просмотр изображения (Lightbox Modal) */}
     {lightboxCase !== null && (
       <div className="dsh-ig-inspiration-lightbox" onClick={() => setLightboxCase(null)}>
         <div className="dsh-ig-inspiration-lightbox-content" onClick={e => e.stopPropagation()}>
@@ -669,7 +669,7 @@ export const InspirationView: FC<{ locale?: LocaleService | undefined; onUseProm
       </div>
     )}
 
-    {/* 清理缓存二次确认弹窗 */}
+    {/* Окно подтверждения очистки кэша */}
     {confirmClearOpen && (
       <div className="dsh-ig-inspiration-modal-backdrop" onClick={() => setConfirmClearOpen(false)}>
         <div className="dsh-ig-inspiration-modal" onClick={e => e.stopPropagation()} role="dialog" aria-modal="true">
@@ -698,7 +698,7 @@ export const InspirationView: FC<{ locale?: LocaleService | undefined; onUseProm
       </div>
     )}
 
-    {/* 全局浮动轻量 Toast 提示（2.4 秒自动消失） */}
+    {/* Глобальное всплывающее уведомление Toast (исчезает через 2,4 секунды) */}
     {toast !== null && (
       <div className={`dsh-ig-inspiration-toast ${toast.isError ? 'is-error' : 'is-success'}`} role="status">
         {toast.isError ? <X size={14} /> : <Check size={14} />}
@@ -717,7 +717,7 @@ const BaoyuComposerPanel: FC<{
   const [copied, setCopied] = useState(false)
   const [copyFailed, setCopyFailed] = useState(false)
   const tr = (key: CopyKey, params?: Record<string, string>): string => {
-    let text: string = COPY[language][key] ?? COPY.zh[key]
+    let text: string = COPY[language][key] ?? COPY.ru[key]
     if (params) {
       for (const [k, v] of Object.entries(params)) {
         text = text.replace(`{${k}}`, v)
@@ -725,7 +725,7 @@ const BaoyuComposerPanel: FC<{
     }
     return text
   }
-  const label = (id: string): string => (language === 'zh' ? BAOYU_LABELS_ZH[id] ?? id : id)
+  const label = (id: string): string => (language === 'ru' ? BAOYU_LABELS_RU[id] ?? id : id)
   const needsTitle = selection.text !== 'none'
   const titleReady = !needsTitle || selection.title.trim() !== ''
   let prompt = ''
@@ -753,7 +753,7 @@ const BaoyuComposerPanel: FC<{
                 onChange({ ...selection, [key]: option.id })
                 setCopied(false)
               }}
-              title={language === 'zh' ? (palette?.tagline ?? option.id) : option.id}
+              title={language === 'ru' ? (palette?.tagline ?? option.id) : option.id}
             >
               <span>{label(option.id)}</span>
               {palette !== undefined ? (
@@ -853,7 +853,7 @@ const InspirationCard: FC<{
           e.stopPropagation()
           onToggleFavorite()
         }}
-        aria-label="收藏"
+        aria-label="Добавить в Избранное"
       >
         <Star size={13} className={isFavorited ? 'fill-star' : ''} />
       </button>
@@ -984,18 +984,18 @@ export function resolveActiveCatalog(bundled?: InspirationCatalog, cached?: Insp
   if (!bundledSource) return cached
   if (!cachedSource) return bundled
 
-  // 1. 版本一致时优先 bundled（包内静态对象）
+  // 1. При совпадении версий предпочитаем bundled (встроенный объект пакета).
   if (bundledSource.version === cachedSource.version) {
     return bundled
   }
 
-  // 2. 有更新时间戳时，取较新的那个（例如发新版插件时 bundled 较新；用户手动刷新成功时 cached 较新）
+  // 2. При наличии отметок времени берём более новую (например, при выпуске новой версии плагина новее bundled; при успешном обновлении пользователем — cached).
   const bundledTime = bundledSource.updatedAt ? Date.parse(bundledSource.updatedAt) : NaN
   const cachedTime = cachedSource.updatedAt ? Date.parse(cachedSource.updatedAt) : NaN
   if (Number.isFinite(bundledTime) && Number.isFinite(cachedTime)) {
     return cachedTime > bundledTime ? cached : bundled
   }
 
-  // 3. 缺少有效时间戳时：若缓存的案例数更多，说明是用户手动拉取的新快照，保留缓存；否则优先随插件发版的 bundled
+  // 3. Без корректных отметок времени: если в кэше больше кейсов, это вручную полученный новый снапшот — сохраняем кэш; иначе предпочитаем bundled из версии плагина.
   return cachedSource.cases.length > bundledSource.cases.length ? cached : bundled
 }

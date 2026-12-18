@@ -222,7 +222,7 @@ export async function fetchGoogleImageModels(
   url.searchParams.set('pageSize', String(GOOGLE_MODELS_PAGE_SIZE))
   const result = await fetchClassifiedJson(providerTransport(config.providerProxies, 'google')?.fetch ?? fetch, url, { 'x-goog-api-key': apiKey }, apiKey, signal)
   if (!result.ok) return result
-  if (result.payload === null) return { ok: false, reason: 'error', message: '响应不是有效的 JSON' }
+  if (result.payload === null) return { ok: false, reason: 'error', message: 'Ответ не является корректным JSON' }
   return { ok: true, models: filterImageModelIds(parseGoogleModelIds(result.payload)) }
 }
 
@@ -252,7 +252,7 @@ export async function fetchOpenAIImageModels(
   const path = provider === 'xai' ? 'image-generation-models' : 'models'
   const result = await fetchClassifiedJson(providerTransport(config.providerProxies, provider)?.fetch ?? fetch, joinUrl(base, path), { authorization: `Bearer ${apiKey}` }, apiKey, signal)
   if (!result.ok) return result
-  if (result.payload === null) return { ok: false, reason: 'error', message: '响应不是有效的 JSON' }
+  if (result.payload === null) return { ok: false, reason: 'error', message: 'Ответ не является корректным JSON' }
   const ids = parseOpenAIModelIds(result.payload)
   return {
     ok: true,
@@ -281,7 +281,7 @@ export async function fetchDashScopeImageModels(
   url.searchParams.set('page_size', '100')
   const result = await fetchClassifiedJson(providerTransport(config.providerProxies, 'dashscope')?.fetch ?? fetch, url, { authorization: `Bearer ${apiKey}` }, apiKey, signal)
   if (!result.ok) return result
-  if (result.payload === null) return { ok: false, reason: 'error', message: '响应不是有效的 JSON' }
+  if (result.payload === null) return { ok: false, reason: 'error', message: 'Ответ не является корректным JSON' }
   return { ok: true, models: parseDashScopeImageModelIds(result.payload) }
 }
 
@@ -337,10 +337,10 @@ export async function probeSubscriptionConnection(
     return {
       ok: false,
       reason: 'missing-key',
-      message: `${display} 账号未登录：请在设置卡片中点击“登录”完成授权`,
+      message: `${display}: вход в аккаунт не выполнен — нажмите «Войти» в карточке настроек, чтобы завершить авторизацию`,
     }
   }
-  return { ok: false, reason: 'error', message: '登录状态读取失败' }
+  return { ok: false, reason: 'error', message: 'Не удалось прочитать статус входа' }
 }
 
 /** Dependencies the test route needs from the plugin entry. */

@@ -19,7 +19,7 @@ import { GIF_STYLE } from '../src/client/gif-style.js'
 import { planGifSheet, sheetViewSize, type GifComment } from '../src/client/gif-sheet.js'
 import { gifBytes } from './gif-fixture.js'
 
-const t = gifT('zh')
+const t = gifT('ru')
 
 function readyPlayer(frames = 8): GifPlayer {
   const deps: GifPlayerDeps = {
@@ -108,10 +108,10 @@ describe('editing entry points', () => {
     const chip = (availability: Parameters<typeof GifEditChip>[0]['availability'], disabled = false) => renderToStaticMarkup(createElement(GifEditChip, { availability, t, disabled, onOpen() {} }))
     expect(chip(undefined)).toBe('')
     const live = chip('ready')
-    expect(live).toContain('>编辑<')
-    expect(live).toContain(`title="${GIF_TEXT.zh.gifEditChipTitle}"`)
+    expect(live).toContain('>Редактировать<')
+    expect(live).toContain(`title="${GIF_TEXT.ru.gifEditChipTitle}"`)
     expect(live).not.toContain('disabled')
-    expect(chip('decoding')).toContain(`title="${GIF_TEXT.zh.gifEditDecoding}"`)
+    expect(chip('decoding')).toContain(`title="${GIF_TEXT.ru.gifEditDecoding}"`)
     expect(chip('decoding')).toContain('disabled')
     expect(chip('ready', true)).toContain('disabled')
   })
@@ -120,38 +120,38 @@ describe('editing entry points', () => {
     const toggle = (availability: Parameters<typeof GifEditToggle>[0]['availability'], editing: boolean) => renderToStaticMarkup(createElement(GifEditToggle, { availability, editing, t, onToggle() {} }))
     expect(toggle('ready', false)).toContain('class="dsh-ig-gif-edit-toggle"')
     expect(toggle('ready', false)).not.toContain('aria-pressed')
-    expect(toggle('ready', false)).toContain(`title="${GIF_TEXT.zh.gifEditEnterTitle}"`)
+    expect(toggle('ready', false)).toContain(`title="${GIF_TEXT.ru.gifEditEnterTitle}"`)
     expect(toggle('ready', true)).toContain('class="dsh-ig-gif-edit-toggle is-active"')
-    expect(toggle('ready', true)).toContain(`title="${GIF_TEXT.zh.gifEditExitTitle}"`)
+    expect(toggle('ready', true)).toContain(`title="${GIF_TEXT.ru.gifEditExitTitle}"`)
     expect(toggle('frame-count', false)).toContain('disabled')
-    expect(toggle('ready', false)).toContain('>编辑帧<')
-    expect(toggle('ready', true)).toContain('>退出编辑<')
+    expect(toggle('ready', false)).toContain('>Редактировать кадры<')
+    expect(toggle('ready', true)).toContain('>Выйти из редактирования<')
   })
 })
 
 describe('frame comment bar', () => {
-  const props = (overrides: Partial<Parameters<typeof GifCommentBar>[0]> = {}, lang: 'zh' | 'en' = 'zh'): Parameters<typeof GifCommentBar>[0] => ({
+  const props = (overrides: Partial<Parameters<typeof GifCommentBar>[0]> = {}, lang: 'ru' | 'en' = 'ru'): Parameters<typeof GifCommentBar>[0] => ({
     view: 'gif', current: 3, total: 8, count: 3, phase: undefined, seconds: 0, t: gifT(lang),
     onView() {}, onClear() {}, onSend() {}, onFallback() {}, ...overrides,
   })
-  const render = (overrides: Partial<Parameters<typeof GifCommentBar>[0]> = {}, lang: 'zh' | 'en' = 'zh') =>
+  const render = (overrides: Partial<Parameters<typeof GifCommentBar>[0]> = {}, lang: 'ru' | 'en' = 'ru') =>
     renderToStaticMarkup(createElement(GifCommentBar, props(overrides, lang)))
-  const labels = (overrides: Partial<Parameters<typeof GifCommentBar>[0]> = {}, lang: 'zh' | 'en' = 'zh') =>
+  const labels = (overrides: Partial<Parameters<typeof GifCommentBar>[0]> = {}, lang: 'ru' | 'en' = 'ru') =>
     buttons(GifCommentBar(props(overrides, lang))).map(textOf)
 
   it('counts the frame and the notes, switches between the GIF and all frames, and sends the note count', () => {
     const zh = render()
-    expect(zh).toContain(GIF_TEXT.zh.gifEditHint)
-    expect(zh).toContain('第 3 帧 · 共 3 条评论')
-    expect(zh).toContain('aria-pressed="true">动图<')
-    expect(zh).toContain('aria-pressed="false">全部帧<')
-    expect(zh).toContain('>发送 (3)<')
-    expect(zh).toContain('>清空<')
+    expect(zh).toContain(GIF_TEXT.ru.gifEditHint)
+    expect(zh).toContain('Кадр 3 · комментариев: 3')
+    expect(zh).toContain('aria-pressed="true">Анимация<')
+    expect(zh).toContain('aria-pressed="false">Все кадры<')
+    expect(zh).toContain('>Отправить (3)<')
+    expect(zh).toContain('>Очистить<')
     expect(zh).not.toContain('dsh-ig-gif-edit-error')
     expect(zh).not.toContain('dsh-ig-gif-edit-notice')
     const sheet = render({ view: 'sheet' })
-    expect(sheet).toContain(GIF_TEXT.zh.gifEditSheetHint)
-    expect(sheet).toContain('共 8 帧 · 3 条评论')
+    expect(sheet).toContain(GIF_TEXT.ru.gifEditSheetHint)
+    expect(sheet).toContain('Всего кадров: 8 · комментариев: 3')
     const en = render({ view: 'sheet' }, 'en')
     expect(en).toContain('8 frames · 3 notes')
     expect(en).toContain('aria-pressed="true">All frames<')
@@ -160,67 +160,67 @@ describe('frame comment bar', () => {
 
   it('disables sending without notes or a sheet', () => {
     const empty = render({ count: 0 })
-    expect(empty).toMatch(/<button[^>]*disabled[^>]*>清空</)
-    expect(empty).toMatch(/<button[^>]*disabled[^>]*>发送 \(0\)</)
-    expect(render({ total: 0 })).toMatch(/<button[^>]*disabled[^>]*>发送 \(3\)</)
-    expect(render()).not.toMatch(/<button[^>]*disabled[^>]*>发送 \(3\)</)
+    expect(empty).toMatch(/<button[^>]*disabled[^>]*>Очистить</)
+    expect(empty).toMatch(/<button[^>]*disabled[^>]*>Отправить \(0\)</)
+    expect(render({ total: 0 })).toMatch(/<button[^>]*disabled[^>]*>Отправить \(3\)</)
+    expect(render()).not.toMatch(/<button[^>]*disabled[^>]*>Отправить \(3\)</)
   })
 
   it('has no cancel of its own, sending or not: the player bar\'s switch leaves editing and the overlay stops a send', () => {
-    expect(labels()).toEqual(['动图', '全部帧', '清空', '发送 (3)'])
-    expect(labels({ phase: 'preparing' })).toEqual(['动图', '全部帧', '清空', '准备中…'])
-    expect(labels({ phase: 'redrawing', seconds: 12 })).toEqual(['动图', '全部帧', '清空', '正在修改… 12 秒'])
-    expect(labels({ phase: 'finishing', seconds: 30 })).toEqual(['动图', '全部帧', '清空', '正在修改… 30 秒'])
+    expect(labels()).toEqual(['Анимация', 'Все кадры', 'Очистить', 'Отправить (3)'])
+    expect(labels({ phase: 'preparing' })).toEqual(['Анимация', 'Все кадры', 'Очистить', 'Подготовка…'])
+    expect(labels({ phase: 'redrawing', seconds: 12 })).toEqual(['Анимация', 'Все кадры', 'Очистить', 'Редактирование… 12 с'])
+    expect(labels({ phase: 'finishing', seconds: 30 })).toEqual(['Анимация', 'Все кадры', 'Очистить', 'Редактирование… 30 с'])
     expect(labels({ phase: 'redrawing', seconds: 12 }, 'en')).toEqual(['GIF', 'All frames', 'Clear', 'Editing… 12s'])
   })
 
   it('while preparing, says the notes are being turned into a sheet and shows the send busy', () => {
     const preparing = render({ phase: 'preparing' })
-    expect(preparing).toContain(`<p class="dsh-ig-gif-edit-hint">${GIF_TEXT.zh.gifEditPreparingHint}</p>`)
-    expect(preparing).toContain('<button type="button" class="dsh-ig-gif-edit-send is-busy" disabled=""><span class="dsh-ig-gif-edit-spinner" aria-hidden="true"></span>准备中…</button>')
-    expect(preparing).toMatch(/<button[^>]*disabled[^>]*>清空</)
+    expect(preparing).toContain(`<p class="dsh-ig-gif-edit-hint">${GIF_TEXT.ru.gifEditPreparingHint}</p>`)
+    expect(preparing).toContain('<button type="button" class="dsh-ig-gif-edit-send is-busy" disabled=""><span class="dsh-ig-gif-edit-spinner" aria-hidden="true"></span>Подготовка…</button>')
+    expect(preparing).toMatch(/<button[^>]*disabled[^>]*>Очистить</)
     expect(render({ phase: 'preparing' }, 'en')).toContain('</span>Preparing…</button>')
   })
 
   it('while redrawing, says it may take a while and counts the seconds on the disabled send button', () => {
     const redrawing = render({ phase: 'redrawing', seconds: 12 })
-    expect(redrawing).toContain(`<p class="dsh-ig-gif-edit-hint">${GIF_TEXT.zh.gifEditRedrawingHint}</p>`)
-    expect(redrawing).toContain('<button type="button" class="dsh-ig-gif-edit-send is-busy" disabled=""><span class="dsh-ig-gif-edit-spinner" aria-hidden="true"></span>正在修改… 12 秒</button>')
+    expect(redrawing).toContain(`<p class="dsh-ig-gif-edit-hint">${GIF_TEXT.ru.gifEditRedrawingHint}</p>`)
+    expect(redrawing).toContain('<button type="button" class="dsh-ig-gif-edit-send is-busy" disabled=""><span class="dsh-ig-gif-edit-spinner" aria-hidden="true"></span>Редактирование… 12 с</button>')
     // The seconds come from the edit's clock; each tick renders the next count.
-    expect(render({ phase: 'redrawing', seconds: 13 })).toContain('>正在修改… 13 秒</button>')
+    expect(render({ phase: 'redrawing', seconds: 13 })).toContain('>Редактирование… 13 с</button>')
     const en = render({ phase: 'redrawing', seconds: 12 }, 'en')
     expect(en).toContain(GIF_TEXT.en.gifEditRedrawingHint)
     expect(en).toContain('</span>Editing… 12s</button>')
     // Once the reply is in, the count stops where it was.
-    expect(render({ phase: 'finishing', seconds: 30 })).toContain('>正在修改… 30 秒</button>')
+    expect(render({ phase: 'finishing', seconds: 30 })).toContain('>Редактирование… 30 с</button>')
   })
 
   it('shows the relay error with the fallback to a plain regeneration', () => {
-    const failed = render({ error: 'openai image request failed (400): unsupported or repeated form field', errorHint: GIF_TEXT.zh.gifEditFailedHint })
+    const failed = render({ error: 'openai image request failed (400): unsupported or repeated form field', errorHint: GIF_TEXT.ru.gifEditFailedHint })
     expect(failed).toContain('dsh-ig-gif-edit-error')
-    expect(failed).toContain(GIF_TEXT.zh.gifEditFailed)
-    expect(failed).toContain(GIF_TEXT.zh.gifEditFailedHint)
+    expect(failed).toContain(GIF_TEXT.ru.gifEditFailed)
+    expect(failed).toContain(GIF_TEXT.ru.gifEditFailedHint)
     expect(failed).toContain('unsupported or repeated form field')
-    expect(failed).toContain(GIF_TEXT.zh.gifEditFallbackRegenerate)
+    expect(failed).toContain(GIF_TEXT.ru.gifEditFallbackRegenerate)
     // A failure before the request reached the relay (the sheet could not be encoded) carries no hint about the channel.
-    expect(render({ error: GIF_TEXT.zh.gifSheetTooLarge })).not.toContain(GIF_TEXT.zh.gifEditFailedHint)
+    expect(render({ error: GIF_TEXT.ru.gifSheetTooLarge })).not.toContain(GIF_TEXT.ru.gifEditFailedHint)
     // A failed edit leaves the bar as it was before the send, ready to send again.
-    expect(failed).toContain(GIF_TEXT.zh.gifEditHint)
-    expect(failed).toContain('<button type="button" class="dsh-ig-gif-edit-send">发送 (3)</button>')
+    expect(failed).toContain(GIF_TEXT.ru.gifEditHint)
+    expect(failed).toContain('<button type="button" class="dsh-ig-gif-edit-send">Отправить (3)</button>')
   })
 })
 
 describe('edit overlay', () => {
-  const overlay = (phase: 'preparing' | 'redrawing' | 'finishing', progress = 0, lang: 'zh' | 'en' = 'zh') =>
+  const overlay = (phase: 'preparing' | 'redrawing' | 'finishing', progress = 0, lang: 'ru' | 'en' = 'ru') =>
     renderToStaticMarkup(createElement(GifEditOverlay, { phase, progress, t: gifT(lang), onCancel() {} }))
   const text = (markup: string) => markup.replace(/<[^>]*>/g, '')
 
   it('names the step over the picture, with an estimated bar only while redrawing, and never seconds, a percentage or a frame', () => {
     const preparing = overlay('preparing')
-    expect(preparing).toContain('<span class="dsh-ig-gif-edit-busy-text" role="status">准备中…</span>')
+    expect(preparing).toContain('<span class="dsh-ig-gif-edit-busy-text" role="status">Подготовка…</span>')
     expect(preparing).not.toContain('dsh-ig-gif-edit-busy-track')
     const redrawing = overlay('redrawing', 0.42)
-    expect(redrawing).toContain('<span class="dsh-ig-gif-edit-busy-text" role="status">正在逐帧修改…</span>')
+    expect(redrawing).toContain('<span class="dsh-ig-gif-edit-busy-text" role="status">Покадровая перерисовка…</span>')
     expect(redrawing).toContain('style="transform:scaleX(0.42)"')
     expect(overlay('redrawing', 0.42, 'en')).toContain('>Redrawing frame by frame…</span>')
     for (const markup of [preparing, redrawing]) expect(text(markup)).not.toMatch(/\d|%/)
@@ -230,7 +230,7 @@ describe('edit overlay', () => {
     const finishing = overlay('finishing', 1)
     expect(finishing).toContain('class="dsh-ig-gif-edit-busy is-finishing"')
     expect(finishing).toContain('style="transform:scaleX(1)"')
-    expect(finishing).not.toContain(GIF_TEXT.zh.gifEditCancelSend)
+    expect(finishing).not.toContain(GIF_TEXT.ru.gifEditCancelSend)
     // No fade of its own: the overlay goes when the edit's phase ends, so the old version never shows through it as if it were the new one.
     expect(GIF_STYLE).not.toMatch(/\.dsh-ig-gif-edit-busy\.is-finishing\{[^}]*animation/)
   })
@@ -238,7 +238,7 @@ describe('edit overlay', () => {
   it('cancels the edit from the picture while it runs, the one way to stop a send in the preview', () => {
     const onCancel = vi.fn()
     for (const phase of ['preparing', 'redrawing'] as const) {
-      const cancel = button(GifEditOverlay({ phase, progress: 0.3, t, onCancel }), '取消修改')
+      const cancel = button(GifEditOverlay({ phase, progress: 0.3, t, onCancel }), 'Отменить изменения')
       expect(cancel?.props.disabled).toBeUndefined()
       cancel?.props.onClick?.()
     }
@@ -254,11 +254,11 @@ describe('finished edit bar', () => {
 
   it('says how long it took and that the old version is kept, and offers going on or closing', () => {
     const markup = bar()
-    expect(markup).toContain('改好了：已按评论逐帧修改，存为新版本，用了 42 秒。旧版本保留，可以切回。')
+    expect(markup).toContain('Готово: анимация перерисована по кадрам по комментариям и сохранена как новая версия за 42 с. Предыдущая версия сохранена, к ней можно вернуться.')
     // Only the message is announced, not the buttons after it.
     expect(markup).toContain('<div class="dsh-ig-gif-edit is-done"><p class="dsh-ig-gif-edit-done-text" role="status">')
-    expect(markup).toContain('<button type="button" class="dsh-ig-gif-edit-ghost">继续修改</button>')
-    expect(markup).toContain('<button type="button" class="dsh-ig-gif-edit-send">完成</button>')
+    expect(markup).toContain('<button type="button" class="dsh-ig-gif-edit-ghost">Продолжить редактирование</button>')
+    expect(markup).toContain('<button type="button" class="dsh-ig-gif-edit-send">Готово</button>')
     const en = renderToStaticMarkup(createElement(GifEditDoneBar, { done: { message: gifT('en')('gifEditDoneHere', { seconds: '42' }), still: false }, availability: 'ready', t: gifT('en'), onContinue() {}, onFinish() {} }))
     expect(en).toContain('saved as a new version in 42s')
     expect(en).toContain('>Keep editing</button>')
@@ -269,21 +269,21 @@ describe('finished edit bar', () => {
     const onContinue = vi.fn()
     const onFinish = vi.fn()
     const tree = GifEditDoneBar({ done: { message, still: false }, availability: 'ready', t, onContinue, onFinish })
-    button(tree, '继续修改')?.props.onClick?.()
+    button(tree, 'Продолжить редактирование')?.props.onClick?.()
     expect(onContinue).toHaveBeenCalledOnce()
     expect(onFinish).not.toHaveBeenCalled()
-    button(tree, '完成')?.props.onClick?.()
+    button(tree, 'Готово')?.props.onClick?.()
     expect(onFinish).toHaveBeenCalledOnce()
   })
 
   it('lets the new animation take notes once its frames are decoded, and a still none', () => {
-    expect(bar({ availability: 'decoding' })).toContain(`<button type="button" class="dsh-ig-gif-edit-ghost" disabled="" title="${GIF_TEXT.zh.gifEditDecoding}">继续修改</button>`)
+    expect(bar({ availability: 'decoding' })).toContain(`<button type="button" class="dsh-ig-gif-edit-ghost" disabled="" title="${GIF_TEXT.ru.gifEditDecoding}">Продолжить редактирование</button>`)
     // The plain preview, while the new animation's bytes load, has no editor to go on in.
-    expect(bar({ availability: undefined, onContinue: undefined })).toContain('<button type="button" class="dsh-ig-gif-edit-ghost" disabled="">继续修改</button>')
-    const still = bar({ done: { message: GIF_TEXT.zh.gifEditStill, still: true }, availability: undefined })
-    expect(still).toContain(GIF_TEXT.zh.gifEditStill)
-    expect(still).not.toContain('继续修改')
-    expect(still).toContain('>完成</button>')
+    expect(bar({ availability: undefined, onContinue: undefined })).toContain('<button type="button" class="dsh-ig-gif-edit-ghost" disabled="">Продолжить редактирование</button>')
+    const still = bar({ done: { message: GIF_TEXT.ru.gifEditStill, still: true }, availability: undefined })
+    expect(still).toContain(GIF_TEXT.ru.gifEditStill)
+    expect(still).not.toContain('Продолжить редактирование')
+    expect(still).toContain('>Готово</button>')
   })
 })
 
@@ -299,14 +299,14 @@ describe('frame comment layer', () => {
     const player = readyPlayer()
     await ready(player)
     const markup = render(player, true)
-    expect(markup).toMatch(/<button type="button" class="dsh-ig-gif-edit-layer" aria-label="在第 1 帧上放评论">/)
+    expect(markup).toMatch(/<button type="button" class="dsh-ig-gif-edit-layer" aria-label="Оставить комментарий на кадре 1">/)
     expect(markup).not.toContain('<canvas')
     const shown = pins(markup)
     expect(shown.map(pin => pin.number)).toEqual(['1', '3'])
-    expect(shown[0]?.tag).toContain('aria-label="评论 1（第 1 帧）"')
+    expect(shown[0]?.tag).toContain('aria-label="Комментарий 1 (кадр 1)"')
     expect(shown[0]?.tag).toContain('left:25%')
     expect(shown[0]?.tag).toContain('top:50%')
-    expect(shown[0]?.tag).toContain(`title="${GIF_TEXT.zh.gifCommentView}"`)
+    expect(shown[0]?.tag).toContain(`title="${GIF_TEXT.ru.gifCommentView}"`)
     expect(markup).not.toContain('dsh-ig-gif-note')
     player.seek(1)
     expect(pins(render(player, true)).map(pin => pin.number)).toEqual(['2'])
@@ -335,7 +335,7 @@ describe('frame comment layer', () => {
     const cells = markup.match(/<(?:button|div)[^>]*class="dsh-ig-gif-sheet-cell[^"]*"[^>]*>/g) ?? []
     expect(cells).toHaveLength(9)
     expect(cells.filter(cell => cell.includes('is-blank'))).toHaveLength(1)
-    expect(cells[0]).toMatch(/^<button[^>]*is-current[^>]*aria-label="在第 1 帧上放评论"/)
+    expect(cells[0]).toMatch(/^<button[^>]*is-current[^>]*aria-label="Оставить комментарий на кадре 1"/)
     expect(cells[8]).toMatch(/^<div/)
     const shown = pins(markup)
     expect(shown.map(pin => pin.number)).toEqual(['1', '2', '3'])
@@ -343,7 +343,7 @@ describe('frame comment layer', () => {
     // Frame 2 is the second cell of a 3-column sheet: x 50% of a cell lands at 50% of the sheet width.
     expect(shown[1]?.tag).toContain('left:50%')
     expect(shown[1]?.tag).toContain('top:16.7%')
-    expect(shown[1]?.tag).toContain('title="第 2 帧：second"')
+    expect(shown[1]?.tag).toContain('title="Кадр 2: second"')
     player.dispose()
   })
 

@@ -117,7 +117,7 @@ describe('subscription manager edit wire protocol', () => {
     }))
 
     await expect(manager.generate({ vendor: 'codex', prompt: 'too many', referenceImages: references }))
-      .rejects.toThrow('订阅生图最多支持')
+      .rejects.toThrow('Генерация по подписке поддерживает не более')
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
@@ -150,19 +150,19 @@ describe('subscription manager edit wire protocol', () => {
   })
 
   it.each([
-    ['1536x864', '16:9', '横向宽屏'],
-    ['864x1536', '9:16', '竖向'],
-    ['1024x1024', '1:1', '正方形'],
-    ['1536x1024', '3:2', '横向宽屏'],
+    ['1536x864', '16:9', 'горизонтальная (широкоэкранная)'],
+    ['864x1536', '9:16', 'вертикальная'],
+    ['1024x1024', '1:1', 'квадратная'],
+    ['1536x1024', '3:2', 'горизонтальная (широкоэкранная)'],
   ])('reinforces Codex size %s in the generation and edit prompt', async (size, ratio, orientation) => {
     const { manager, fetchMock } = harness()
     for (const referenceImages of [[], [{ data: new Uint8Array([1]), mediaType: 'image/png' }]]) {
-      await manager.generate({ vendor: 'codex', prompt: '小男孩跳舞', size, referenceImages })
+      await manager.generate({ vendor: 'codex', prompt: 'Мальчик танцует', size, referenceImages })
     }
     for (const [, init] of fetchMock.mock.calls as unknown as Array<[string, RequestInit]>) {
       expect(JSON.parse(String(init.body))).toMatchObject({
         size,
-        prompt: `小男孩跳舞\n\n输出图片的画布宽高比必须为${ratio}，${orientation}构图，完整画面铺满${orientation}画布。`,
+        prompt: `Мальчик танцует\n\nСоотношение сторон итогового изображения должно быть ${ratio}, ориентация — ${orientation}, изображение полностью заполняет холст.`,
       })
     }
   })

@@ -12,8 +12,8 @@ describe('xAI tool output parameters', () => {
   })
 
   it('rejects ratios and tiers the xAI image endpoint does not accept', () => {
-    expect(() => xaiToolParameters({ size: '1000x100' })).toThrow('不支持比例')
-    expect(() => xaiToolParameters({ imageSize: '4K' })).toThrow('不支持清晰度')
-    expect(() => xaiToolParameters({ size: '1536x864', aspectRatio: '9:16' })).toThrow('不一致')
+    expect(() => xaiToolParameters({ size: '1000x100' })).toThrow('не поддерживает соотношение')
+    expect(() => xaiToolParameters({ imageSize: '4K' })).toThrow('не поддерживает разрешение')
+    expect(() => xaiToolParameters({ size: '1536x864', aspectRatio: '9:16' })).toThrow('не согласованы')
   })
 })

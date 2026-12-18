@@ -29,7 +29,7 @@ export interface GalleryCardActions {
 }
 
 export interface GalleryCardProps {
-  lang: 'zh' | 'en'
+  lang: 'ru' | 'en'
   item: GalleryItem
   index: number
   isManageMode: boolean

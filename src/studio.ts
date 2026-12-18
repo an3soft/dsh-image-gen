@@ -123,7 +123,7 @@ export function openAIRequestSize(config: Config, ratio: string, quality: string
   const wanted = Number.isNaN(requested) ? group.tiers[0]!.rank : requested
   const withinBudget = group.tiers.filter(entry => entry.rank <= wanted)
   if (withinBudget.length === 0) {
-    throw new Error(`该比例不支持 ${quality} 清晰度，请降低清晰度或更换比例`)
+    throw new Error(`Соотношение не поддерживает качество ${quality}; снизьте качество или выберите другое соотношение`)
   }
   return withinBudget.reduce((best, entry) => (entry.rank > best.rank ? entry : best)).size
 }
@@ -184,7 +184,7 @@ function configuredCompatSize(config: Config, input: Pick<StudioGenerateRequest,
 /** Workbench profile derived from the configured relay table. */
 function openAICompatStudioProfile(config: Config, model: string, configured: boolean): StudioProviderProfile {
   const groups = openAICompatTable(config)
-  const ratioOptions = groups.map(group => ({ value: group.ratio, label: ratioLabel(group.ratio, 'zh') }))
+  const ratioOptions = groups.map(group => ({ value: group.ratio, label: ratioLabel(group.ratio, 'ru') }))
   const tierMap = new Map<string, StudioOption>()
   for (const group of groups) for (const entry of group.tiers) tierMap.set(entry.tier, { value: entry.tier, label: entry.tier })
   const qualityOptions = [...tierMap.values()].sort((a, b) => (tierRank(a.value) || 0) - (tierRank(b.value) || 0))
@@ -203,7 +203,7 @@ function openAICompatStudioProfile(config: Config, model: string, configured: bo
     model,
     configured,
     ratioOptions.length > 0 ? ratioOptions : ['1:1', '3:2', '2:3'].map(option),
-    qualityOptions.length > 0 ? qualityOptions : [{ value: 'standard', label: '标准（推荐）' }],
+    qualityOptions.length > 0 ? qualityOptions : [{ value: 'standard', label: 'Стандарт (рекомендуется)' }],
     defaultRatio,
     defaultQuality,
   )
@@ -293,9 +293,9 @@ function subscriptionStudioProfile(provider: SubscriptionProvider, signedIn: boo
 
 /** Short display names for the workbench subscription rows. */
 const SUBSCRIPTION_DISPLAY_LABELS: Record<SubscriptionProvider, string> = {
-  'chatgpt-sub': 'ChatGPT 订阅',
-  'grok-sub': 'Grok 订阅',
-  'google-sub': 'Google 订阅',
+  'chatgpt-sub': 'Подписка ChatGPT',
+  'grok-sub': 'Подписка Grok',
+  'google-sub': 'Подписка Google',
 }
 
 /** A channel on ModelScope's async task flow (#140) polls for minutes, so it gets the long timeout like a GIF. */
@@ -322,7 +322,7 @@ export async function generateFromStudio(
   // parameters, and a per-request sign-in check. Edit mode reads the
   // references through the same studio reader as the API-key channels.
   if (isSubscriptionProvider(input.provider)) {
-    if (subscriptions === undefined) throw new Error('订阅生图不可用：订阅管理器未初始化')
+    if (subscriptions === undefined) throw new Error('Генерация по подписке недоступна: менеджер подписок не инициализирован')
     const subProfile = subscriptionStudioProfile(input.provider, true)
     assertAllowed(subProfile, input, input.output?.format === 'gif')
     return generateSubscriptionFromStudio(ctx, subscriptions, input, signal)
@@ -335,15 +335,15 @@ export async function generateFromStudio(
   assertAllowed(profile, { ...input, model }, input.output?.format === 'gif' || channelGif)
   const active = resolveProvider(withProviderOverrides(requestConfig, input.provider, model))
   const transport = providerTransport(requestConfig.providerProxies, active.provider)
-  if (active.provider === 'comfyui') throw new Error('ComfyUI 暂未接入工作台')
-  if (isSubscriptionProvider(active.provider)) throw new Error('订阅生图应通过订阅渠道执行')
+  if (active.provider === 'comfyui') throw new Error('ComfyUI пока не подключён к Studio')
+  if (isSubscriptionProvider(active.provider)) throw new Error('Генерация по подписке должна выполняться через канал подписки')
   // ComfyUI is rejected above; subscription channels were routed earlier; narrow for the closures below.
   const wired = active
   const credential = await requireApiKey(ctx, input.provider, undefined, channel?.keyRef)
 
   const rawRefs = input.references ?? (input.reference ? [input.reference] : [])
   if (input.mode === 'edit' && rawRefs.length === 0) {
-    throw new Error('图生图需要至少一张参考图')
+    throw new Error('Для image-to-image нужен хотя бы один референс')
   }
   const sourceImages = input.mode === 'edit'
     ? await Promise.all(rawRefs.map(ref => readStudioReference(ctx, ref, signal)))
@@ -402,7 +402,7 @@ export async function generateFromStudio(
       const extraBody = Object.keys(gifFields).length === 0 ? channelExtraBody : { ...channelExtraBody, ...gifFields }
       // rasterOnly would reject an SVG only after the provider has generated
       // (and billed) it, so a channel that defaults to SVG is refused up front.
-      if (extraBody?.output_format === 'svg') throw new Error('该渠道默认输出 SVG；工作台仅支持位图，请更换渠道或调整渠道输出格式')
+      if (extraBody?.output_format === 'svg') throw new Error('Этот канал по умолчанию выводит SVG; Studio поддерживает только растровые изображения — смените канал или формат вывода')
       generated = rasterOnly(input.mode === 'edit'
         ? await editOpenAICompatibleImage({ transport, strictImageDownloads: requestConfig.strictImageDownloads === true, apiKey: credential, baseURL: wired.baseURL, model: wired.model, prompt: input.prompt, sourceImages, ...(size === undefined ? {} : { size }), maxBytes: ctx.attachments.imageLimits.maxImageBytes, signal, ...(quality === undefined ? {} : { quality }), ...(extraBody === undefined ? {} : { extraBody }), ...(p === 'openai-compat' ? { editFormat: wired.editFormat, editExtra: wired.editExtra, editSizeMode: requestConfig.openaiCompatEditSizeMode ?? 'auto' } : p === 'xai' ? { editFormat: 'xaiJson' as const } : {}) })
         : await generateOpenAICompatibleImage({ transport, strictImageDownloads: requestConfig.strictImageDownloads === true, provider: p, apiKey: credential, baseURL: wired.baseURL, model: wired.model, prompt: input.prompt, ...(size === undefined ? {} : { size }), maxBytes: ctx.attachments.imageLimits.maxImageBytes, signal, ...(quality === undefined ? {} : { quality }), ...(extraBody === undefined ? {} : { extraBody }), // The ModelScope async format also switches generation to the task flow (#140).
@@ -422,7 +422,7 @@ export async function generateFromStudio(
       output = size
     } else if (wired.provider === 'dashscope') {
       if (input.mode === 'edit' && sourceImages.length > 3) {
-        throw new Error('DashScope (通义万相) 图生图目前最多支持 3 张参考图，请精简后重试')
+        throw new Error('DashScope (Wan) image-to-image сейчас поддерживает максимум 3 референса; сократите их число и повторите попытку')
       }
       const size = cloudCapability('dashscope', wired.model).sizeFor?.(input.ratio, input.quality) ?? '1024x1024'
       const watermark = selectedWatermark(input.watermark)
@@ -431,11 +431,11 @@ export async function generateFromStudio(
         : await generateDashScopeImage({ transport, strictImageDownloads: requestConfig.strictImageDownloads === true, apiKey: credential, endpoint: wired.endpoint, model: wired.model, prompt: input.prompt, size, maxBytes: ctx.attachments.imageLimits.maxImageBytes, signal, ...(watermark === undefined ? {} : { watermark }) })
       output = size
     } else {
-      throw new Error('当前渠道未接入 API 工作台')
+      throw new Error('Текущий канал не подключён к API-студии')
     }
 
     if (!ctx.attachments.imageLimits.mediaTypes.includes(generated.mediaType)) {
-      throw new Error(`当前 DSH 不支持保存 ${generated.mediaType} 图片`)
+      throw new Error(`Текущий DSH не поддерживает сохранение изображений ${generated.mediaType}`)
     }
     const attachment = await ctx.attachments.saveImage({
       data: generated.data,
@@ -492,7 +492,7 @@ export async function generateFromStudio(
   }
 
   if (successes.length === 0) {
-    const firstReason = poolResults[0] && poolResults[0].status === 'rejected' ? poolResults[0].reason : new Error('批量生图全部失败')
+    const firstReason = poolResults[0] && poolResults[0].status === 'rejected' ? poolResults[0].reason : new Error('Пакетная генерация не удалась целиком')
     throw firstReason instanceof Error ? firstReason : new Error(String(firstReason))
   }
 
@@ -558,7 +558,7 @@ async function generateSubscriptionFromStudio(
   const provider = input.provider as SubscriptionProvider
   const rawRefs = input.references ?? (input.reference ? [input.reference] : [])
   if (input.mode === 'edit' && rawRefs.length === 0) {
-    throw new Error('图生图需要至少一张参考图')
+    throw new Error('Для image-to-image нужен хотя бы один референс')
   }
   // Same reader as the API-key channels: attachment reads or base64 blobs,
   // size-checked and validated, so invalid references fail loudly instead of
@@ -576,7 +576,7 @@ async function generateSubscriptionFromStudio(
   const wireSize = provider === 'chatgpt-sub' ? subCap.sizeFor?.(input.ratio, input.quality) : input.ratio
   const wireQuality = input.quality === 'auto' || input.quality === 'standard' ? undefined : input.quality
   const requestedOutput = input.ratio === 'auto' && wireQuality === undefined
-    ? '通道默认'
+    ? 'По умолчанию канала'
     : `${input.ratio}, ${input.quality}`
   const generateSingle = async (index: number): Promise<StudioGeneratedItem> => {
     const generated = await generateSubscriptionImage({
@@ -590,7 +590,7 @@ async function generateSubscriptionFromStudio(
       signal,
     })
     if (!ctx.attachments.imageLimits.mediaTypes.includes(generated.mediaType)) {
-      throw new Error(`当前 DSH 不支持保存 ${generated.mediaType} 图片`)
+      throw new Error(`Текущий DSH не поддерживает сохранение изображений ${generated.mediaType}`)
     }
     const attachment = await ctx.attachments.saveImage({
       data: generated.data,
@@ -615,7 +615,7 @@ async function generateSubscriptionFromStudio(
     else errors.push({ index: i, message: r.reason instanceof Error ? r.reason.message : String(r.reason) })
   }
   if (successes.length === 0) {
-    const firstReason = poolResults[0] && poolResults[0].status === 'rejected' ? poolResults[0].reason : new Error('订阅生图全部失败')
+    const firstReason = poolResults[0] && poolResults[0].status === 'rejected' ? poolResults[0].reason : new Error('Генерация по подписке не удалась целиком')
     throw firstReason instanceof Error ? firstReason : new Error(String(firstReason))
   }
   const first = successes[0]!
@@ -624,14 +624,14 @@ async function generateSubscriptionFromStudio(
 
 /** Describe what the subscription returned without presenting requested settings as actual output. */
 function subscriptionOutput(ratio: string, quality: string, fallback: string, width: number | undefined, height: number | undefined, reportedQuality?: string): string {
-  const qualityReport = reportedQuality === undefined ? '' : ` · 服务端回报清晰度 ${reportedQuality}`
+  const qualityReport = reportedQuality === undefined ? '' : ` · качество по данным сервера ${reportedQuality}`
   if (width === undefined || height === undefined || width <= 0 || height <= 0) return `${fallback}${qualityReport}`
-  const actual = `实际 ${String(width)}×${String(height)}`
-  if (ratio === 'auto') return `请求 ${ratio}, ${quality}${qualityReport} · ${actual}`
+  const actual = `Фактически ${String(width)}×${String(height)}`
+  if (ratio === 'auto') return `запрос ${ratio}, ${quality}${qualityReport} · ${actual}`
   const parts = ratio.split(':').map(Number)
   const requested = (parts.length === 2 && parts[0]! > 0 && parts[1]! > 0) ? parts[0]! / parts[1]! : undefined
   const mismatch = requested !== undefined && Math.abs((width / height) / requested - 1) > 0.12
-  return `请求 ${ratio}, ${quality}${qualityReport} · ${actual}${mismatch ? '（比例未生效）' : ''}`
+  return `запрос ${ratio}, ${quality}${qualityReport} · ${actual}${mismatch ? ' (соотношение не применено)' : ''}`
 }
 
 /** Assemble the subscription workbench response with exactOptionalPropertyTypes-safe spreads. */
@@ -728,9 +728,9 @@ function compatibleStudioProfile(config: Config, model: string, configured: bool
   // Empty table keeps the historical resolution value for persisted selections.
   if (config.openaiCompatSizes === undefined || Object.keys(config.openaiCompatSizes).length === 0) {
     return {
-      ...profile('openai-compat', model, configured, ['1:1', '3:2', '2:3'].map(option), [{ value: 'standard', label: '标准（推荐）' }], '1:1', 'standard'),
+      ...profile('openai-compat', model, configured, ['1:1', '3:2', '2:3'].map(option), [{ value: 'standard', label: 'Стандарт (рекомендуется)' }], '1:1', 'standard'),
       ...capabilityProfile,
-      resolutionOptions: Object.fromEntries(groups.map(group => [group.ratio, [{ value: 'standard', label: `标准 · ${group.tiers[0]!.size}` }]])),
+      resolutionOptions: Object.fromEntries(groups.map(group => [group.ratio, [{ value: 'standard', label: `Стандарт · ${group.tiers[0]!.size}` }]])),
     }
   }
   return { ...openAICompatStudioProfile(config, model, configured), ...capabilityProfile }
@@ -762,15 +762,15 @@ function profile(
 const CLOUD_DISPLAY_LABELS: Record<CloudImageProvider, string> = {
   google: 'Google Gemini',
   openai: 'OpenAI',
-  'openai-compat': 'OpenAI 兼容',
+  'openai-compat': 'OpenAI Compatible',
   seedream: 'Seedream',
   dashscope: 'DashScope',
   xai: 'xAI Grok',
-  zhipu: '智谱 GLM',
+  zhipu: 'Zhipu GLM',
 }
 
 function option(value: string): StudioOption {
-  return { value, label: ratioLabel(value, 'zh') }
+  return { value, label: ratioLabel(value, 'ru') }
 }
 
 /**
@@ -786,8 +786,8 @@ export function withGenerationModel<T extends StudioGenerateRequest>(profile: St
 }
 
 function assertAllowed(profile: StudioProviderProfile, input: StudioGenerateRequest, gif: boolean): void {
-  if (!studioModelOptionsForMode(profile, input.mode).some(option => option.value === input.model)) throw new Error('模型配置已变化，请刷新工作台后重试')
-  if (input.output !== undefined && input.provider !== 'openai' && input.provider !== 'openai-compat') throw new Error('该 Provider 不支持 GIF 输出参数')
+  if (!studioModelOptionsForMode(profile, input.mode).some(option => option.value === input.model)) throw new Error('Конфигурация модели изменилась; обновите Studio и повторите попытку')
+  if (input.output !== undefined && input.provider !== 'openai' && input.provider !== 'openai-compat') throw new Error('Этот Provider не поддерживает параметры вывода GIF')
   // A GIF (asked for by the request or by the channel) takes no size from the
   // ratio table, so the ratio and tier a card remembered need not exist on this
   // channel (a relay with a size table lists only pixel tiers, never the legacy
@@ -797,15 +797,15 @@ function assertAllowed(profile: StudioProviderProfile, input: StudioGenerateRequ
   const quality = input.provider === 'dashscope' && input.quality === 'standard' ? '1K' : input.quality
   const selectedQuality = input.provider === 'openai' ? input.generationQuality ?? input.quality : input.resolution ?? quality
   if (!gif) {
-    if (!profile.ratioOptions.some(option => option.value === input.ratio)) throw new Error('该 Provider 不支持所选比例')
-    if (!profile.qualityOptions.some(option => option.value === selectedQuality)) throw new Error('该 Provider 不支持所选清晰度')
-    if (input.resolution !== undefined && profile.resolutionOptions !== undefined && !profile.resolutionOptions[input.ratio]?.some(option => option.value === input.resolution)) throw new Error('该比例不支持所选分辨率')
-  } else if (input.provider === 'openai' && !profile.qualityOptions.some(option => option.value === selectedQuality)) throw new Error('该 Provider 不支持所选清晰度')
-  if (input.generationQuality !== undefined && input.provider === 'openai-compat' && !profile.generationQualityOptions?.some(option => option.value === input.generationQuality)) throw new Error('该 Provider 不支持所选生成质量')
-  if ((input.resolution !== undefined || input.generationQuality !== undefined) && input.provider !== 'openai' && input.provider !== 'openai-compat') throw new Error('该 Provider 不支持独立的 OpenAI 输出参数')
+    if (!profile.ratioOptions.some(option => option.value === input.ratio)) throw new Error('Этот Provider не поддерживает выбранное соотношение')
+    if (!profile.qualityOptions.some(option => option.value === selectedQuality)) throw new Error('Этот Provider не поддерживает выбранное качество')
+    if (input.resolution !== undefined && profile.resolutionOptions !== undefined && !profile.resolutionOptions[input.ratio]?.some(option => option.value === input.resolution)) throw new Error('Это соотношение не поддерживает выбранное разрешение')
+  } else if (input.provider === 'openai' && !profile.qualityOptions.some(option => option.value === selectedQuality)) throw new Error('Этот Provider не поддерживает выбранное качество')
+  if (input.generationQuality !== undefined && input.provider === 'openai-compat' && !profile.generationQualityOptions?.some(option => option.value === input.generationQuality)) throw new Error('Этот Provider не поддерживает выбранное качество генерации')
+  if ((input.resolution !== undefined || input.generationQuality !== undefined) && input.provider !== 'openai' && input.provider !== 'openai-compat') throw new Error('Этот Provider не поддерживает независимые параметры вывода OpenAI')
   if (input.watermark !== undefined && input.watermark !== 'default'
-    && studioWatermarkCapability(profile, input.mode).status !== 'supported') throw new Error('该渠道尚未确认当前操作的水印控制，请刷新工作台')
-  if (input.mode === 'edit' && !profile.supportsEditing) throw new Error('该 Provider 暂不支持图生图')
+    && studioWatermarkCapability(profile, input.mode).status !== 'supported') throw new Error('Для этого канала не подтверждён контроль водяного знака текущей операции; обновите Studio')
+  if (input.mode === 'edit' && !profile.supportsEditing) throw new Error('Этот Provider пока не поддерживает image-to-image')
 }
 
 async function readStudioReference(
@@ -813,21 +813,21 @@ async function readStudioReference(
   reference: StudioReference | undefined,
   signal: AbortSignal,
 ): Promise<{ data: Uint8Array; mediaType: ImageMediaType }> {
-  if (reference === undefined) throw new Error('图生图需要至少一张参考图')
+  if (reference === undefined) throw new Error('Для image-to-image нужен хотя бы один референс')
   if ('attachment' in reference) {
     const stored: StoredImageAttachment = await ctx.attachments.readImage(reference.attachment, signal)
     return { data: stored.data, mediaType: stored.ref.mediaType }
   }
   const data = decodeCanonicalBase64(reference.data)
-  if (data.byteLength > ctx.attachments.imageLimits.maxImageBytes) throw new Error('参考图超过当前 DSH 的大小限制')
+  if (data.byteLength > ctx.attachments.imageLimits.maxImageBytes) throw new Error('Референс превышает лимит размера текущего DSH')
   await ctx.attachments.validateImage({ data, mediaType: reference.mediaType, ...(reference.name === undefined ? {} : { name: reference.name }) })
   return { data, mediaType: reference.mediaType }
 }
 
 function decodeCanonicalBase64(value: string): Uint8Array {
-  if (!/^[A-Za-z0-9+/]*={0,2}$/.test(value) || value.length % 4 !== 0) throw new Error('参考图编码无效')
+  if (!/^[A-Za-z0-9+/]*={0,2}$/.test(value) || value.length % 4 !== 0) throw new Error('Некорректное кодирование референса')
   const data = Buffer.from(value, 'base64')
-  if (data.byteLength === 0 || data.toString('base64') !== value) throw new Error('参考图编码无效')
+  if (data.byteLength === 0 || data.toString('base64') !== value) throw new Error('Некорректное кодирование референса')
   return new Uint8Array(data)
 }
 

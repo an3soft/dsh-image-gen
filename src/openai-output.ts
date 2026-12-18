@@ -30,7 +30,7 @@ export function officialSizeTable(config: Config, model: string): Record<string,
 export function validateOfficialSize(model: string, size: string): void {
   if (size === 'auto') return
   if (!flexibleSizeModel(model)) {
-    if (!LEGACY_SIZES.includes(size)) throw new Error(`模型 ${model} 不支持尺寸 ${size}；请使用 1024x1024、1536x1024 或 1024x1536`)
+    if (!LEGACY_SIZES.includes(size)) throw new Error(`Модель ${model} не поддерживает размер ${size}; используйте 1024x1024, 1536x1024 или 1024x1536`)
     return
   }
   const match = /^(\d+)x(\d+)$/.exec(size)
@@ -39,7 +39,7 @@ export function validateOfficialSize(model: string, size: string): void {
   const pixels = width * height
   if (!match || width % 16 !== 0 || height % 16 !== 0 || Math.max(width, height) > 3840
     || pixels < 655_360 || pixels > 8_294_400 || Math.max(width, height) > 3 * Math.min(width, height)) {
-    throw new Error(`OpenAI 尺寸 ${size} 无效：边长须为 16 的倍数且不超过 3840，比例在 1:3 到 3:1，像素数在 655360 到 8294400`)
+    throw new Error(`Некорректный размер OpenAI ${size}: сторона должна быть кратна 16 и не превышать 3840, соотношение от 1:3 до 3:1, число пикселей от 655360 до 8294400`)
   }
 }
 
@@ -74,19 +74,19 @@ type GifRequestFields = {
  */
 export function outputRequestFields(options: GifRequestOptions): OutputRequestFields {
   if (options.outputFormat === undefined) {
-    if (options.frameCount !== undefined || options.frameDurationMs !== undefined) throw new Error('frame_count / frame_duration_ms 仅在 output_format=gif 时有效。For an ordinary still image, omit frame_count and frame_duration_ms; for an animation, also set output_format=gif.')
+    if (options.frameCount !== undefined || options.frameDurationMs !== undefined) throw new Error('frame_count / frame_duration_ms допустимы только при output_format=gif. For an ordinary still image, omit frame_count and frame_duration_ms; for an animation, also set output_format=gif.')
     return {}
   }
   if (options.outputFormat === 'svg') {
-    if (options.frameCount !== undefined || options.frameDurationMs !== undefined) throw new Error('frame_count / frame_duration_ms 仅用于 GIF；SVG 是单张矢量图。Omit frame_count and frame_duration_ms for an SVG.')
+    if (options.frameCount !== undefined || options.frameDurationMs !== undefined) throw new Error('frame_count / frame_duration_ms допустимы только для GIF; SVG — это одно векторное изображение. Omit frame_count and frame_duration_ms for an SVG.')
     return { output_format: 'svg' }
   }
-  if (options.outputFormat !== 'gif') throw new Error(`不支持的 output_format: ${options.outputFormat}；仅支持 gif 与 svg`)
+  if (options.outputFormat !== 'gif') throw new Error(`Неподдерживаемый output_format: ${options.outputFormat}; поддерживаются только gif и svg`)
   if (options.frameCount !== undefined && !inRange(options.frameCount, GIF_FRAME_COUNT_MIN, GIF_FRAME_COUNT_MAX)) {
-    throw new Error(`GIF frame_count 须为 ${String(GIF_FRAME_COUNT_MIN)} 到 ${String(GIF_FRAME_COUNT_MAX)} 的整数`)
+    throw new Error(`GIF frame_count должно быть целым числом от ${String(GIF_FRAME_COUNT_MIN)} до ${String(GIF_FRAME_COUNT_MAX)}`)
   }
   if (options.frameDurationMs !== undefined && !inRange(options.frameDurationMs, GIF_FRAME_DURATION_MS_MIN, GIF_FRAME_DURATION_MS_MAX)) {
-    throw new Error(`GIF frame_duration_ms 须为 ${String(GIF_FRAME_DURATION_MS_MIN)} 到 ${String(GIF_FRAME_DURATION_MS_MAX)} 的整数`)
+    throw new Error(`GIF frame_duration_ms должно быть целым числом от ${String(GIF_FRAME_DURATION_MS_MIN)} до ${String(GIF_FRAME_DURATION_MS_MAX)}`)
   }
   return {
     output_format: 'gif',
@@ -134,19 +134,19 @@ export function validateGifFrameSize(size: string): void {
   const width = Number(match?.[1])
   const height = Number(match?.[2])
   if (!match || width <= 0 || height <= 0 || width % 16 !== 0 || height % 16 !== 0 || Math.max(width, height) > GIF_SHEET_MAX_EDGE) {
-    throw new Error(`GIF 单帧尺寸 ${size} 无效：边长须为 16 的倍数且不超过 ${String(GIF_SHEET_MAX_EDGE)}；所有帧会拼成一张 sheet，其最长边同样不得超过 ${String(GIF_SHEET_MAX_EDGE)}，帧越多单帧应越小`)
+    throw new Error(`Недопустимый размер одного кадра GIF ${size}: сторона должна быть кратна 16 и не превышать ${String(GIF_SHEET_MAX_EDGE)}; все кадры склеиваются в один sheet, его наибольшая сторона также не может превышать ${String(GIF_SHEET_MAX_EDGE)}; чем больше кадров, тем меньше должен быть один кадр`)
   }
 }
 
 export function officialQualityOptions(model: string): StudioOption[] {
   const values = ['auto', 'low', 'medium', 'high', ...(/^gpt-image-2\.5-(sunburst|flare)(?:$|-)/.test(model) ? ['xhigh', 'max'] : [])]
-  return values.map(value => ({ value, label: value === 'auto' ? '自动' : value }))
+  return values.map(value => ({ value, label: value === 'auto' ? 'Авто' : value }))
 }
 
 export function compatQualityOptions(config: Config): StudioOption[] {
   const values = [...new Set([...(config.openaiCompatQualityOptions ?? DEFAULT_COMPAT_QUALITIES), config.openaiCompatQuality ?? '']
     .map(value => value.trim()).filter(value => value && value !== PROVIDER_DEFAULT_QUALITY))]
-  return [{ value: PROVIDER_DEFAULT_QUALITY, label: '渠道默认（不发送）' }, ...values.map(value => ({ value, label: value }))]
+  return [{ value: PROVIDER_DEFAULT_QUALITY, label: 'По умолчанию канала (не отправлять)' }, ...values.map(value => ({ value, label: value }))]
 }
 
 export function compatRequestQuality(config: Config, selected?: string): string | undefined {

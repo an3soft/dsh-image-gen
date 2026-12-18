@@ -77,7 +77,7 @@ describe('multi-model comparison planning', () => {
   it('unions configured profile options for the shared comparison pickers in canonical order', () => {
     const chatgptSub = {
       provider: 'chatgpt-sub' as StudioProvider,
-      label: 'ChatGPT 订阅',
+      label: 'Подписка ChatGPT',
       model: DEFAULT_SUBSCRIPTION_MODELS['chatgpt-sub'],
       configured: true,
       supportsEditing: true,
@@ -212,11 +212,11 @@ describe('image workbench request validation', () => {
   it('accepts a compat channel id and rejects it for other providers', () => {
     expect(parseStudioGenerateRequest({ ...base, provider: 'openai-compat', model: 'relay-image', channel: ' relay-b ' }))
       .toMatchObject({ provider: 'openai-compat', channel: 'relay-b' })
-    expect(() => parseStudioGenerateRequest({ ...base, channel: 'relay-b' })).toThrow('仅 OpenAI 兼容 Provider 支持选择渠道')
+    expect(() => parseStudioGenerateRequest({ ...base, channel: 'relay-b' })).toThrow('Выбор канала поддерживается только для Provider OpenAI Compatible')
   })
 
   it('requires a valid reference for image editing', () => {
-    expect(() => parseStudioGenerateRequest({ ...base, mode: 'edit' })).toThrow('参考图')
+    expect(() => parseStudioGenerateRequest({ ...base, mode: 'edit' })).toThrow('референс')
     expect(parseStudioGenerateRequest({
       ...base,
       mode: 'edit',
@@ -249,7 +249,7 @@ describe('image workbench request validation', () => {
 
   it('rejects ComfyUI at the browser boundary and accepts long prompts', () => {
     expect(() => parseStudioGenerateRequest({ ...base, provider: 'comfyui' as never })).toThrow('Provider')
-    expect(() => parseStudioGenerateRequest({ ...base, prompt: '' })).toThrow('请输入提示词')
+    expect(() => parseStudioGenerateRequest({ ...base, prompt: '' })).toThrow('Введите промпт')
     expect(parseStudioGenerateRequest({ ...base, prompt: 'x'.repeat(20_000) })).toMatchObject({ prompt: 'x'.repeat(20_000) })
   })
 
@@ -266,11 +266,11 @@ describe('image workbench request validation', () => {
     expect(parseStudioGenerateRequest({ ...base, count: 4 })).toMatchObject({ count: 4 })
     expect(parseStudioGenerateRequest({ ...base })).not.toHaveProperty('count')
 
-    expect(() => parseStudioGenerateRequest({ ...base, count: 0 })).toThrow('生成数量仅支持 1 到 4 张')
-    expect(() => parseStudioGenerateRequest({ ...base, count: 5 })).toThrow('生成数量仅支持 1 到 4 张')
-    expect(() => parseStudioGenerateRequest({ ...base, count: -1 })).toThrow('生成数量仅支持 1 到 4 张')
-    expect(() => parseStudioGenerateRequest({ ...base, count: 2.5 })).toThrow('生成数量仅支持 1 到 4 张')
-    expect(() => parseStudioGenerateRequest({ ...base, count: '2' as never })).toThrow('生成数量仅支持 1 到 4 张')
+    expect(() => parseStudioGenerateRequest({ ...base, count: 0 })).toThrow('Количество генераций поддерживается от 1 до 4')
+    expect(() => parseStudioGenerateRequest({ ...base, count: 5 })).toThrow('Количество генераций поддерживается от 1 до 4')
+    expect(() => parseStudioGenerateRequest({ ...base, count: -1 })).toThrow('Количество генераций поддерживается от 1 до 4')
+    expect(() => parseStudioGenerateRequest({ ...base, count: 2.5 })).toThrow('Количество генераций поддерживается от 1 до 4')
+    expect(() => parseStudioGenerateRequest({ ...base, count: '2' as never })).toThrow('Количество генераций поддерживается от 1 до 4')
   })
 
   it('accepts subscription providers for both text-to-image and edits at the boundary', () => {
@@ -309,7 +309,7 @@ describe('subscription workbench profiles', () => {
 
     const chatgpt = byProvider.get('chatgpt-sub')!
     expect(chatgpt).toMatchObject({
-      label: 'ChatGPT 订阅',
+      label: 'Подписка ChatGPT',
       model: DEFAULT_SUBSCRIPTION_MODELS['chatgpt-sub'],
       configured: true,
       supportsEditing: true,
@@ -384,10 +384,10 @@ describe('subscription workbench generation', () => {
       mode: 'generate', provider: 'chatgpt-sub', model: DEFAULT_SUBSCRIPTION_MODELS['chatgpt-sub'],
       prompt: 'a warm editorial portrait', ratio: '9:16', quality: 'high',
     }, new AbortController().signal, undefined, manager)
-    expect(result.output).toContain('请求 9:16, high')
-    expect(result.output).toContain('实际 1254×1254')
-    expect(result.output).toContain('服务端回报清晰度 medium')
-    expect(result.output).toContain('比例未生效')
+    expect(result.output).toContain('запрос 9:16, high')
+    expect(result.output).toContain('Фактически 1254×1254')
+    expect(result.output).toContain('качество по данным сервера medium')
+    expect(result.output).toContain('соотношение не применено')
   })
 
   it('routes prompt-only subscription requests through generateSubscriptionImage', async () => {
@@ -409,7 +409,7 @@ describe('subscription workbench generation', () => {
       manager,
     )
     expect(manager.generateCalls.map(call => call.vendor)).toEqual(['codex'])
-    expect(result.output).toBe('通道默认')
+    expect(result.output).toBe('По умолчанию канала')
     expect(result.provider).toBe('chatgpt-sub')
     expect(result.model).toBe(DEFAULT_SUBSCRIPTION_MODELS['chatgpt-sub'])
     expect(result.items).toHaveLength(1)
@@ -459,7 +459,7 @@ describe('subscription workbench generation', () => {
       new AbortController().signal,
       undefined,
       manager,
-    )).rejects.toThrow('图生图需要至少一张参考图')
+    )).rejects.toThrow('Для image-to-image нужен хотя бы один референс')
     expect(manager.generateCalls).toHaveLength(0)
   })
 
@@ -480,7 +480,7 @@ describe('subscription workbench generation', () => {
       new AbortController().signal,
       undefined,
       manager,
-    )).rejects.toThrow('参考图编码无效')
+    )).rejects.toThrow('Некорректное кодирование референса')
     expect(manager.generateCalls).toHaveLength(0)
   })
 
@@ -497,7 +497,7 @@ describe('subscription workbench generation', () => {
         quality: 'auto',
       },
       new AbortController().signal,
-    )).rejects.toThrow('订阅管理器未初始化')
+    )).rejects.toThrow('менеджер подписок не инициализирован')
   })
 
   it('runs multi-image subscription batches through the same 2-slot pool', async () => {
@@ -934,16 +934,16 @@ describe('image-cache bounded LRU & lifecycle', () => {
 describe('browser-image-utils', () => {
   it('formats relative time accurately for zh and en', () => {
     const now = Date.now()
-    expect(formatRelativeTime(now - 10_000, 'zh')).toBe('刚刚')
+    expect(formatRelativeTime(now - 10_000, 'ru')).toBe('Только что')
     expect(formatRelativeTime(now - 10_000, 'en')).toBe('Just now')
 
-    expect(formatRelativeTime(now - 5 * 60_000, 'zh')).toBe('5 分钟前')
+    expect(formatRelativeTime(now - 5 * 60_000, 'ru')).toBe('5 мин назад')
     expect(formatRelativeTime(now - 5 * 60_000, 'en')).toBe('5m ago')
 
-    expect(formatRelativeTime(now - 3 * 3600_000, 'zh')).toBe('3 小时前')
+    expect(formatRelativeTime(now - 3 * 3600_000, 'ru')).toBe('3 ч назад')
     expect(formatRelativeTime(now - 3 * 3600_000, 'en')).toBe('3h ago')
 
-    expect(formatRelativeTime(now - 2 * 86400_000, 'zh')).toBe('2 天前')
+    expect(formatRelativeTime(now - 2 * 86400_000, 'ru')).toBe('2 дн назад')
     expect(formatRelativeTime(now - 2 * 86400_000, 'en')).toBe('2d ago')
   })
 
@@ -1168,7 +1168,7 @@ describe('generateFromStudio multi-image execution', () => {
         quality: '2K',
       },
       new AbortController().signal,
-    )).rejects.toThrow('Seedream 尚未配置 API Key，请先到 设置 > 插件 > 图像生成 配置')
+    )).rejects.toThrow('Seedream: API Key не настроен; сначала настройте его в разделе «Настройки > Плагины > Генерация изображений»')
     expect(fetchMock).not.toHaveBeenCalled()
   })
 })
@@ -1198,7 +1198,7 @@ function studioCtx(): any {
         data: new Uint8Array(10),
       })),
       validateImage: vi.fn(async ({ data }: { data: Uint8Array }) => {
-        if (data.byteLength === 0) throw new Error('参考图编码无效')
+        if (data.byteLength === 0) throw new Error('Некорректное кодирование референса')
       }),
     },
     logger: { warn: vi.fn() },
@@ -1253,7 +1253,7 @@ describe('openai-compat size table', () => {
   it('keeps the legacy standard profile when no table is configured', () => {
     const legacy = studioProfile({}, 'openai-compat', true)
     expect(legacy.ratioOptions.map(option => option.value)).toEqual(['1:1', '3:2', '2:3'])
-    expect(legacy.qualityOptions).toEqual([{ value: 'standard', label: '标准（推荐）' }])
+    expect(legacy.qualityOptions).toEqual([{ value: 'standard', label: 'Стандарт (рекомендуется)' }])
     expect(legacy.defaultQuality).toBe('standard')
     expect(openAIRequestSize({}, '3:2', 'standard')).toBe('1536x1024')
   })
@@ -1262,7 +1262,7 @@ describe('openai-compat size table', () => {
     const incomplete = studioProfile(config, 'openai-compat', true)
     expect(incomplete).toMatchObject({ model: '', configured: false, defaultGenerationQuality: '__default__' })
     expect(incomplete.generationQualityOptions?.map(option => option.value)).toEqual(['__default__', 'auto', 'low', 'medium', 'high'])
-    expect(incomplete.resolutionOptions?.['1:1']).toEqual([{ value: 'standard', label: '标准 · 1024x1024' }])
+    expect(incomplete.resolutionOptions?.['1:1']).toEqual([{ value: 'standard', label: 'Стандарт · 1024x1024' }])
   })
 
   it('retains custom sizes and quality even before the relay model is configured', () => {
@@ -1315,7 +1315,7 @@ describe('openai-compat size table', () => {
   })
 
   it('rejects a ratio that offers nothing at or below the requested tier', () => {
-    expect(() => openAIRequestSize({ openaiCompatSizes: { '1:1': { '4K': '4096x4096' } } }, '1:1', '1K')).toThrow('清晰度')
+    expect(() => openAIRequestSize({ openaiCompatSizes: { '1:1': { '4K': '4096x4096' } } }, '1:1', '1K')).toThrow('качество')
   })
 
   it('keeps the legacy trio mapping for ratios outside the table', () => {
@@ -1441,7 +1441,7 @@ describe('OpenAI studio dimensions, quality and generation extras (#73, #74)', (
     const config = { ...relayConfig, openaiCompatModels: ['relay-image', 'relay-image-2.5'] }
     await generateFromStudio(ctx, config, { mode: 'generate', provider: 'openai-compat', model: 'relay-image-2.5', prompt: 'lake', ratio: '16:9', quality: '2K' }, signal)
     expect(JSON.parse(String(fetch.mock.calls[0]?.[1]?.body))).toMatchObject({ model: 'relay-image-2.5' })
-    await expect(generateFromStudio(ctx, config, { mode: 'generate', provider: 'openai-compat', model: 'unlisted-model', prompt: 'lake', ratio: '16:9', quality: '2K' }, signal)).rejects.toThrow('模型配置已变化')
+    await expect(generateFromStudio(ctx, config, { mode: 'generate', provider: 'openai-compat', model: 'unlisted-model', prompt: 'lake', ratio: '16:9', quality: '2K' }, signal)).rejects.toThrow('Конфигурация модели изменилась')
     expect(fetch).toHaveBeenCalledTimes(1)
   })
   it.each(['multipart', 'formReferenceImages', 'jsonImageUrlArray'] as const)('forwards quality through %s edits without leaking generation extras', async editFormat => {
@@ -1459,7 +1459,7 @@ describe('OpenAI studio dimensions, quality and generation extras (#73, #74)', (
   })
   it('rejects unsupported official dimensions before fetching', async () => {
     const { ctx, fetch } = setup()
-    await expect(generateFromStudio(ctx, { openaiSizes: { '1:1': { '4K': '4096x4096' } }, saveToWorkspace: false }, { mode: 'generate', provider: 'openai', model: DEFAULT_OPENAI_MODEL, prompt: 'lake', ratio: '1:1', quality: 'high', resolution: '4K' }, signal)).rejects.toThrow('尺寸')
+    await expect(generateFromStudio(ctx, { openaiSizes: { '1:1': { '4K': '4096x4096' } }, saveToWorkspace: false }, { mode: 'generate', provider: 'openai', model: DEFAULT_OPENAI_MODEL, prompt: 'lake', ratio: '1:1', quality: 'high', resolution: '4K' }, signal)).rejects.toThrow('размер')
     expect(fetch).not.toHaveBeenCalled()
   })
   it('uses the lowest custom official tier for legacy requests without resolution', async () => {
@@ -1471,7 +1471,7 @@ describe('OpenAI studio dimensions, quality and generation extras (#73, #74)', (
     const request = { mode: 'generate', provider: 'openai', model: DEFAULT_OPENAI_MODEL, prompt: 'lake', ratio: '16:9', quality: 'high' }
     expect(parseStudioGenerateRequest(request)).not.toHaveProperty('resolution')
     expect(parseStudioGenerateRequest({ ...request, resolution: '2K', generationQuality: 'high' })).toMatchObject({ resolution: '2K', generationQuality: 'high' })
-    expect(() => parseStudioGenerateRequest({ ...request, resolution: 2 })).toThrow('分辨率')
+    expect(() => parseStudioGenerateRequest({ ...request, resolution: 2 })).toThrow('разрешение')
   })
   it('shows watermark choices for the known official contract and existing configured fields', () => {
     const official = { openaiCompatBaseURL: 'https://token.sensenova.cn/v1', openaiCompatModel: 'sensenova-u1.5-lite' }
@@ -1510,14 +1510,14 @@ describe('OpenAI studio dimensions, quality and generation extras (#73, #74)', (
   it('rejects unconfigured watermark requests and edit overrides before fetching', async () => {
     const { ctx, fetch } = setup()
     const request = { mode: 'generate' as const, provider: 'openai-compat' as const, model: 'relay-image', prompt: 'lake', ratio: '16:9', quality: '2K', watermark: 'off' as const }
-    await expect(generateFromStudio(ctx, relayConfig, request, signal)).rejects.toThrow('水印控制')
-    await expect(generateFromStudio(ctx, { ...relayConfig, openaiCompatExtraBody: { watermark: false } }, { ...request, mode: 'edit', reference: { mediaType: 'image/png', data: TINY_PNG } }, signal)).rejects.toThrow('水印控制')
+    await expect(generateFromStudio(ctx, relayConfig, request, signal)).rejects.toThrow('водяного знака')
+    await expect(generateFromStudio(ctx, { ...relayConfig, openaiCompatExtraBody: { watermark: false } }, { ...request, mode: 'edit', reference: { mediaType: 'image/png', data: TINY_PNG } }, signal)).rejects.toThrow('водяного знака')
     expect(fetch).not.toHaveBeenCalled()
   })
   it('accepts the three watermark choices and rejects invalid wire values', () => {
     const request = { mode: 'generate', provider: 'openai-compat', model: 'relay', prompt: 'lake', ratio: '1:1', quality: 'standard' }
     for (const watermark of ['default', 'off', 'on']) expect(parseStudioGenerateRequest({ ...request, watermark }).watermark).toBe(watermark)
-    for (const watermark of [false, 'false', '', 'unknown']) expect(() => parseStudioGenerateRequest({ ...request, watermark })).toThrow('水印选项')
+    for (const watermark of [false, 'false', '', 'unknown']) expect(() => parseStudioGenerateRequest({ ...request, watermark })).toThrow('водяного знака')
   })
 })
 
@@ -1641,10 +1641,10 @@ describe('streaming generation heartbeat', () => {
       expect(generationSignal.aborted).toBe(true)
       await serving
       const budget = SUBSCRIPTION_PROVIDERS.includes(provider as SubscriptionProvider)
-        ? `订阅通道 ${String(expectedMs / 1000)}` : String(expectedMs / 1000)
+        ? `канал подписки не ответил за ${String(expectedMs / 1000)} с` : `нет ответа ${String(expectedMs / 1000)} с`
       const error = JSON.parse(res.end.mock.calls[0]![0] as string).error as string
-      expect(error).toContain(`（${budget} 秒未返回）`)
-      expect(error).toContain('上游可能已扣费或仍在生成，请到服务商后台确认')
+      expect(error).toContain(budget)
+      expect(error).toContain('Апстрим мог уже списать средства или всё ещё генерирует; проверьте в панели провайдера')
     } finally {
       vi.clearAllTimers()
       vi.useRealTimers()
@@ -1760,10 +1760,10 @@ describe('workbench GIF output and originals', () => {
     expect(parseStudioGenerateRequest({ ...request, output: { format: 'gif' } })).toMatchObject({ output: { format: 'gif' } })
     expect(parseStudioGenerateRequest(request)).not.toHaveProperty('output')
     expect(() => parseStudioGenerateRequest({ ...request, output: { format: 'png' } })).toThrow('gif')
-    expect(() => parseStudioGenerateRequest({ ...request, output: { format: 'gif', frameCount: '8' } })).toThrow('帧')
+    expect(() => parseStudioGenerateRequest({ ...request, output: { format: 'gif', frameCount: '8' } })).toThrow('кадров')
     expect(() => parseStudioGenerateRequest({ ...request, output: 'gif' })).toThrow()
     expect(parseStudioGenerateRequest({ ...request, output: { format: 'gif', size: '512x512' } })).toMatchObject({ output: { format: 'gif', size: '512x512' } })
-    expect(() => parseStudioGenerateRequest({ ...request, output: { format: 'gif', size: 512 } })).toThrow('尺寸')
+    expect(() => parseStudioGenerateRequest({ ...request, output: { format: 'gif', size: 512 } })).toThrow('размер')
   })
 
   it('sends the frame size the card or the relay table chose, never the still-image default', async () => {
@@ -1813,7 +1813,7 @@ describe('workbench GIF output and originals', () => {
     const tabled = { ...relay, openaiCompatSizes: { '16:9': { '2K': '2048x1152' } } }
     await generateFromStudio(ctx, tabled, { ...request, output: { format: 'gif' } }, signal)
     expect(bodyOf(fetch)).toEqual({ model: 'relay-image', prompt: 'wave', output_format: 'gif' })
-    await expect(generateFromStudio(ctx, tabled, request, signal)).rejects.toThrow('比例')
+    await expect(generateFromStudio(ctx, tabled, request, signal)).rejects.toThrow('соотношение')
     expect(fetch).toHaveBeenCalledTimes(1)
     // A channel whose extras select GIF makes the same request a GIF, checked as one.
     await generateFromStudio(ctx, { ...tabled, openaiCompatExtraBody: { output_format: 'gif' } }, request, signal)
@@ -1823,7 +1823,7 @@ describe('workbench GIF output and originals', () => {
   it('still checks the OpenAI quality of a GIF request, which is sent as is, before spending it', async () => {
     const { ctx, fetch } = setup()
     const official = (quality: string) => generateFromStudio(ctx, { saveToWorkspace: false }, { mode: 'generate', provider: 'openai', model: DEFAULT_OPENAI_MODEL, prompt: 'wave', ratio: '1:1', quality, output: { format: 'gif' } }, signal)
-    await expect(official('ultra')).rejects.toThrow('清晰度')
+    await expect(official('ultra')).rejects.toThrow('качество')
     expect(fetch).not.toHaveBeenCalled()
     await official('high')
     expect(bodyOf(fetch)).toEqual({ model: DEFAULT_OPENAI_MODEL, prompt: 'wave', quality: 'high', output_format: 'gif' })
@@ -1835,13 +1835,13 @@ describe('workbench GIF output and originals', () => {
     await generateFromStudio(ctx, tabled, { ...request, quality: '1K', output: { format: 'gif' } }, signal)
     expect(bodyOf(fetch)).toEqual({ model: 'relay-image', prompt: 'wave', output_format: 'gif' })
     // The still-image path keeps rejecting the same tier: the table never upscales.
-    await expect(generateFromStudio(ctx, tabled, { ...request, quality: '1K' }, signal)).rejects.toThrow('清晰度')
+    await expect(generateFromStudio(ctx, tabled, { ...request, quality: '1K' }, signal)).rejects.toThrow('качество')
     expect(fetch).toHaveBeenCalledTimes(1)
   })
 
   it('rejects out-of-range frame parameters and GIF output on providers without the contract before fetching', async () => {
     const { ctx, fetch } = setup()
-    await expect(generateFromStudio(ctx, relay, { ...request, output: { format: 'gif', frameCount: 17 } }, signal)).rejects.toThrow('2 到 16')
+    await expect(generateFromStudio(ctx, relay, { ...request, output: { format: 'gif', frameCount: 17 } }, signal)).rejects.toThrow('от 2 до 16')
     await expect(generateFromStudio(ctx, { saveToWorkspace: false }, { mode: 'generate', provider: 'google', model: DEFAULT_GOOGLE_MODEL, prompt: 'wave', ratio: '1:1', quality: '1K', output: { format: 'gif' } }, signal)).rejects.toThrow('GIF')
     expect(fetch).not.toHaveBeenCalled()
   })
@@ -1896,7 +1896,7 @@ describe('workbench GIF output and originals', () => {
     const ref = { mediaType: 'image/png' as const, data: TINY_PNG }
     const edit = { ...request, mode: 'edit' as const }
     expect(parseStudioGenerateRequest({ ...edit, output: gif, references: [ref] })).toMatchObject({ mode: 'edit', output: gif, references: [ref] })
-    expect(() => parseStudioGenerateRequest({ ...edit, output: gif, references: [ref, ref] })).toThrow('拼图')
+    expect(() => parseStudioGenerateRequest({ ...edit, output: gif, references: [ref, ref] })).toThrow('референсная сетка')
     expect(parseStudioGenerateRequest({ ...edit, references: [ref, ref] }).references).toHaveLength(2)
     expect(parseStudioGenerateRequest({ ...request, output: gif, references: [ref, ref] }).references).toHaveLength(2)
   })

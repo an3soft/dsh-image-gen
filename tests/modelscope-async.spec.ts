@@ -223,7 +223,7 @@ describe('ModelScope async image tasks (#140)', () => {
       prompt: 'add sunglasses', editFormat: 'modelscopeAsync', editExtra: { size: '1024x1024' },
       sourceImages: [{ data: new Uint8Array(Buffer.from('source')), mediaType: 'image/png' }],
       maxBytes: 1024, signal,
-    })).rejects.toThrow(/不发送 size、image_size 或 quality/)
+    })).rejects.toThrow(/не отправляет size, image_size или quality/)
     expect(fetchMock).not.toHaveBeenCalled()
   })
 

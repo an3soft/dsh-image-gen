@@ -232,25 +232,25 @@ export const GalleryViewTab: FC<GalleryViewTabProps> = (props) => {
     lastSelectedIndexRef.current = null
   }, [activeTab, search, selectedProvider, selectedRatio, sortBy, onlyCurrentWorkspace])
 
-  const [lang, setLang] = useState<'zh' | 'en'>(() => {
+  const [lang, setLang] = useState<'ru' | 'en'>(() => {
     const active = locale?.getSnapshot?.()?.active
-    return active?.startsWith('en') ? 'en' : 'zh'
+    return active?.startsWith('ru') ? 'ru' : 'en'
   })
 
   useEffect(() => {
     if (!locale?.subscribe) return
     return locale.subscribe(() => {
       const active = locale.getSnapshot?.()?.active
-      setLang(active?.startsWith('en') ? 'en' : 'zh')
+      setLang(active?.startsWith('ru') ? 'ru' : 'en')
     })
   }, [locale])
 
-  const dict = lang === 'en' ? DICT.en : DICT.zh
+  const dict = lang === 'en' ? DICT.en : DICT.ru
   const gifPreview = useGalleryGifPreview(previewItem, lang)
   // Stable identity: memoized cards only re-render when their own state changes.
   const t = useMemo(() => {
     return (key: DictKey, params?: Record<string, string>): string => {
-      let text: string = dict[key] || DICT.zh[key] || key
+      let text: string = dict[key] || DICT.ru[key] || key
       if (params) {
         for (const [k, v] of Object.entries(params)) {
           text = text.replace(`{${k}}`, v)
@@ -1158,7 +1158,7 @@ export const GalleryViewTab: FC<GalleryViewTabProps> = (props) => {
         })
         if (!res.ok) {
           setIsDeleting(false)
-          showToast(`工作区文件删除失败 (${res.status})`)
+          showToast(`Не удалось удалить файлы рабочего пространства (${res.status})`)
           return
         }
         const data = (await res.json().catch(() => null)) as {
@@ -1168,14 +1168,14 @@ export const GalleryViewTab: FC<GalleryViewTabProps> = (props) => {
         } | null
         if (!data || data.ok === false || (Array.isArray(data.failedFiles) && data.failedFiles.length > 0)) {
           setIsDeleting(false)
-          const reason = data?.failedFiles?.[0]?.error || '工作区文件未能删除'
-          showToast(`删除失败：${reason}`)
+          const reason = data?.failedFiles?.[0]?.error || 'Не удалось удалить файлы рабочего пространства'
+          showToast(`Ошибка удаления: ${reason}`)
           return
         }
         deletedFiles = data.deletedCount ?? 0
       } catch (err) {
         setIsDeleting(false)
-        showToast(err instanceof Error ? err.message : '工作区文件删除网络异常')
+        showToast(err instanceof Error ? err.message : 'Сетевая ошибка при удалении файлов рабочего пространства')
         return
       }
     }

@@ -47,16 +47,16 @@ export type ImageActivityTextKey = 'generate_image' | 'generate_images' | 'edit_
 export type ImageActivityText = (key: ImageActivityTextKey) => string
 
 const TEXT = {
-  zh: { generate_image: '生成图片', generate_images: '批量生成', edit_image: '编辑图片', decompose_image_layers: '拆分图层', title: '图像生成' },
+  ru: { generate_image: 'Генерация изображения', generate_images: 'Пакетная генерация', edit_image: 'Редактирование изображения', decompose_image_layers: 'Разбиение на слои', title: 'Генерация изображений' },
   en: { generate_image: 'Generate image', generate_images: 'Generate images', edit_image: 'Edit image', decompose_image_layers: 'Split layers', title: 'Image generation' },
 } as const
 
-export function imageActivityText(lang: 'zh' | 'en'): ImageActivityText {
+export function imageActivityText(lang: 'ru' | 'en'): ImageActivityText {
   return key => TEXT[lang][key]
 }
 
-function localeLang(locale: LocaleService | undefined): 'zh' | 'en' {
-  return locale?.getSnapshot?.().active?.startsWith('en') ? 'en' : 'zh'
+function localeLang(locale: LocaleService | undefined): 'ru' | 'en' {
+  return locale?.getSnapshot?.().active?.startsWith('ru') ? 'ru' : 'en'
 }
 
 const IMAGE_TOOLS: ReadonlySet<string> = new Set(['generate_image', 'generate_images', 'edit_image', 'decompose_image_layers'])
@@ -145,7 +145,7 @@ export function createImageGenerationActivity(options: { sessions: ActivitySessi
     title: () => imageActivityText(localeLang(locale))('title'),
     observe(sessionId) {
       let cachedEntries: readonly EventEntry[] | undefined
-      let cachedLang: 'zh' | 'en' | undefined
+      let cachedLang: 'ru' | 'en' | undefined
       let cachedItems: readonly SessionPanelActivityItem[] = []
       const currentEntries = (): readonly EventEntry[] => sessions.binding(sessionId)?.eventSource.getSnapshot().entries ?? EMPTY_ENTRIES
       return {

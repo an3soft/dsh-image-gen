@@ -32,7 +32,7 @@ function tldrawOf(component: any): any {
 }
 
 function mountedCanvas() {
-  const component: any = (StudioTlCanvas as any)({ lang: 'zh' })
+  const component: any = (StudioTlCanvas as any)({ lang: 'ru' })
   const shapes: any[] = [], assets = new Map()
   const editor = {
     id: 'test', run: (fn: () => void) => fn(), selectNone() {}, updateInstanceState() {},
@@ -109,7 +109,7 @@ describe('history canvas action wiring', () => {
   })
 
   it('keeps cold recent thumbnails draggable and the send action available', () => {
-    const recent: any = (RecentItem as any)({ item, active: false, mode: 'select', lang: 'zh', actions: { select: vi.fn(), favorite: vi.fn(), toast: vi.fn() } })
+    const recent: any = (RecentItem as any)({ item, active: false, mode: 'select', lang: 'ru', actions: { select: vi.fn(), favorite: vi.fn(), toast: vi.fn() } })
     expect(recent.props.children[0].props.draggable).toBe(true)
     expect(recent.props.children[1].type).toBe(GalleryCanvasButton)
     expect(recent.props.children[1].props.disabled).toBeFalsy()
@@ -117,7 +117,7 @@ describe('history canvas action wiring', () => {
   })
 
   it.each([false, true])('only disables cold gallery dragging in manage mode (%s)', isManageMode => {
-    const card: any = (GalleryCard as any)({ item, index: 0, lang: 'zh', isManageMode, isSelected: false, t: (key: string) => key,
+    const card: any = (GalleryCard as any)({ item, index: 0, lang: 'ru', isManageMode, isSelected: false, t: (key: string) => key,
       actions: { click: vi.fn(), toggleSelect: vi.fn(), requestDelete: vi.fn(), preview: vi.fn(), toast: vi.fn() } })
     const image = card.props.children[0].props.children.find((child: any) => child?.type === 'img')
     expect(image.props.draggable).toBe(!isManageMode)
@@ -181,9 +181,9 @@ describe('history canvas action wiring', () => {
   })
 
   it('disables the send button with a clear explanation when no canvas is mounted', () => {
-    const button: any = GalleryCanvasButton({ item, lang: 'zh', onToast: vi.fn() })
+    const button: any = GalleryCanvasButton({ item, lang: 'ru', onToast: vi.fn() })
     expect(button.props.disabled).toBe(true)
-    expect(button.props.title).toBe('请先打开无限画布')
+    expect(button.props.title).toBe('Сначала откройте бесконечный холст')
   })
 
   it('disables the action while the image is loading even if the canvas is ready', () => {
@@ -195,34 +195,34 @@ describe('history canvas action wiring', () => {
 
   it('sends without triggering the card selection or preview click', async () => {
     const c = mountedCanvas(), onToast = vi.fn(), stopPropagation = vi.fn()
-    const button: any = GalleryCanvasButton({ item, lang: 'zh', onToast })
+    const button: any = GalleryCanvasButton({ item, lang: 'ru', onToast })
     expect(button.props.disabled).toBeFalsy()
     button.props.onClick({ stopPropagation })
     expect(stopPropagation).toHaveBeenCalledOnce()
     await vi.waitFor(() => expect(c.shapes).toHaveLength(1))
-    expect(onToast).toHaveBeenCalledWith('已发送到画布')
+    expect(onToast).toHaveBeenCalledWith('Отправлено на холст')
   })
 
   it('rechecks availability if the canvas closes between rendering the button and clicking', () => {
     const stop = registerTlLandingConsumer(async () => true)
     const onToast = vi.fn()
-    const button: any = GalleryCanvasButton({ item, lang: 'zh', onToast })
+    const button: any = GalleryCanvasButton({ item, lang: 'ru', onToast })
     stop()
     button.props.onClick({ stopPropagation: vi.fn() })
-    expect(onToast).toHaveBeenCalledWith('请先打开无限画布')
+    expect(onToast).toHaveBeenCalledWith('Сначала откройте бесконечный холст')
   })
 })
 
 describe('tldraw license wiring', () => {
   it('passes the configured license key to the editor', () => {
-    const component: any = (StudioTlCanvas as any)({ lang: 'zh', licenseKey: 'tldraw-abc123' })
+    const component: any = (StudioTlCanvas as any)({ lang: 'ru', licenseKey: 'tldraw-abc123' })
     const editor = tldrawOf(component)
     expect(editor.props.licenseKey).toBe('tldraw-abc123')
     expect(editor.key).toBe('tldraw-abc123')
   })
 
   it('leaves the license prop absent when no key is configured', () => {
-    const component: any = (StudioTlCanvas as any)({ lang: 'zh' })
+    const component: any = (StudioTlCanvas as any)({ lang: 'ru' })
     const editor = tldrawOf(component)
     expect(editor.props).not.toHaveProperty('licenseKey')
     expect(editor.key).toBe('')

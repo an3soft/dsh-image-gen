@@ -1,6 +1,6 @@
 # Provider Configuration Reference
 
-<p><a href="providers.md">简体中文</a> · <strong>English</strong></p>
+<p><a href="providers.md">Русский</a> · <strong>English</strong></p>
 
 Default models, endpoints, aspect ratios / quality tiers, and advanced configuration fields for each Provider. For the capability overview, see the [README](../README.en.md#provider-support).
 

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { createImageGenerationActivity, imageActivityText, imageGenerationItems, registerImageGenerationActivity, type SessionPanelActivity } from '../src/client/session-activity.js'
 
-const zh = imageActivityText('zh')
+const zh = imageActivityText('ru')
 function entry(type: string, seq: number, time: number, data: Record<string, unknown>) {
   return { type: 'event' as const, event: { type, seq, time, data } }
 }
@@ -49,7 +49,7 @@ describe('image generation session activity items', () => {
   })
 
   it('uses the localized fallback for malformed arguments', () => {
-    expect(imageGenerationItems([call(1, 'c1', 'edit_image', '{bad')], zh)[0]?.text).toBe('编辑图片')
+    expect(imageGenerationItems([call(1, 'c1', 'edit_image', '{bad')], zh)[0]?.text).toBe('Редактирование изображения')
     expect(imageGenerationItems([call(1, 'c1', 'edit_image', '{bad')], imageActivityText('en'))[0]?.text).toBe('Edit image')
   })
 
@@ -59,7 +59,7 @@ describe('image generation session activity items', () => {
   })
 
   it('uses the decompose fallback even when the call carries a prompt', () => {
-    expect(imageGenerationItems([call(1, 'c1', 'decompose_image_layers', { prompt: 'split this' })], zh)[0]?.text).toBe('拆分图层')
+    expect(imageGenerationItems([call(1, 'c1', 'decompose_image_layers', { prompt: 'split this' })], zh)[0]?.text).toBe('Разбиение на слои')
   })
 
   it('collapses whitespace and truncates text to eighty characters', () => {
@@ -142,7 +142,7 @@ describe('image generation activity observation', () => {
 })
 
 describe('image generation activity registration', () => {
-  const activity: SessionPanelActivity = { id: 'dsh-image-gen', title: () => '图像生成', observe: () => ({ getSnapshot: () => [], subscribe: () => () => {} }) }
+  const activity: SessionPanelActivity = { id: 'dsh-image-gen', title: () => 'Генерация изображений', observe: () => ({ getSnapshot: () => [], subscribe: () => () => {} }) }
 
   it('does nothing when the optional service is absent or incompatible', () => {
     expect(() => registerImageGenerationActivity(undefined, activity)).not.toThrow()

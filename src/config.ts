@@ -322,7 +322,7 @@ export function resolveProvider(config: Config):
     case 'openai-compat': {
       const baseURL = config.openaiCompatBaseURL?.trim()
       if (baseURL === undefined || baseURL.length === 0) {
-        throw new Error('OpenAI 兼容 provider requires a base URL; set it in Settings > Plugins > Image generation.')
+        throw new Error('OpenAI Compatible provider requires a base URL; set it in Settings > Plugins > Image generation.')
       }
       // An empty model is allowed: a compatible relay that has a server-side
       // default image model can be used without naming one here.

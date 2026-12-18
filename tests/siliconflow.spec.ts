@@ -35,7 +35,7 @@ describe('SiliconFlow edits', () => {
   it.each([['Qwen/Qwen-Image-Edit', 2], ['Qwen/Qwen-Image-Edit-2509', 4], ['other-model', 2]] as const)('rejects %s with %s references before any request', async (model, count) => {
     const fetchMock = vi.fn()
     vi.stubGlobal('fetch', fetchMock)
-    await expect(editOpenAICompatibleImage(input(model, count))).rejects.toThrow('参考图')
+    await expect(editOpenAICompatibleImage(input(model, count))).rejects.toThrow('референсов')
     expect(fetchMock).not.toHaveBeenCalled()
   })
   it('selects the separate edit model without changing generation defaults and respects a call override', () => {
@@ -52,14 +52,14 @@ describe('SiliconFlow edits', () => {
   it.each([0, 2])('rejects %s references and wrong generation model before spending a request', async count => {
     const fetchMock = vi.fn()
     vi.stubGlobal('fetch', fetchMock)
-    await expect(editOpenAICompatibleImage(input('Qwen/Qwen-Image-Edit', count))).rejects.toThrow('参考图')
-    await expect(editOpenAICompatibleImage(input('Qwen/Qwen-Image'))).rejects.toThrow('图生图模型')
+    await expect(editOpenAICompatibleImage(input('Qwen/Qwen-Image-Edit', count))).rejects.toThrow('референсов')
+    await expect(editOpenAICompatibleImage(input('Qwen/Qwen-Image'))).rejects.toThrow('модель image-to-image')
     expect(fetchMock).not.toHaveBeenCalled()
   })
   it('rejects unsupported dimensions in edit extras instead of sending an invalid request', async () => {
     const fetchMock = vi.fn()
     vi.stubGlobal('fetch', fetchMock)
-    await expect(editOpenAICompatibleImage({ ...input(), editExtra: { image_size: '1024x1024' } })).rejects.toThrow('额外字段')
+    await expect(editOpenAICompatibleImage({ ...input(), editExtra: { image_size: '1024x1024' } })).rejects.toThrow('дополнительных полей')
     expect(fetchMock).not.toHaveBeenCalled()
   })
   it('runs Studio editing with its separate model through the SiliconFlow adapter', async () => {

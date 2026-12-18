@@ -90,13 +90,13 @@ export function downloadBlobUrl(url: string, filename: string): void {
 }
 
 /** Human-readable relative time formatter supporting zh and en. */
-export function formatRelativeTime(timestamp: number, lang: 'zh' | 'en'): string {
+export function formatRelativeTime(timestamp: number, lang: 'ru' | 'en'): string {
   const diff = Math.max(0, Date.now() - timestamp)
-  if (lang === 'zh') {
-    if (diff < 60_000) return '刚刚'
-    if (diff < 3_600_000) return `${Math.floor(diff / 60_000)} 分钟前`
-    if (diff < 86_400_000) return `${Math.floor(diff / 3_600_000)} 小时前`
-    if (diff < 30 * 86_400_000) return `${Math.floor(diff / 86_400_000)} 天前`
+  if (lang === 'ru') {
+    if (diff < 60_000) return 'Только что'
+    if (diff < 3_600_000) return `${Math.floor(diff / 60_000)} мин назад`
+    if (diff < 86_400_000) return `${Math.floor(diff / 3_600_000)} ч назад`
+    if (diff < 30 * 86_400_000) return `${Math.floor(diff / 86_400_000)} дн назад`
     const d = new Date(timestamp)
     return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`
   }

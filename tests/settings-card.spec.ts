@@ -53,7 +53,7 @@ function text(node: ReactNode): string {
   return 'props' in node ? text((node as Element).props.children) : ''
 }
 
-function formHarness(lang = 'zh', initialValue: Record<string, unknown> = { openaiCompatBaseURL: 'https://relay.example/v1' }, provider = 'openai-compat', state: { writable?: boolean; status?: 'loading' | 'ready' | 'unavailable'; mode?: 'host' | 'memory' } = {}) {
+function formHarness(lang = 'ru', initialValue: Record<string, unknown> = { openaiCompatBaseURL: 'https://relay.example/v1' }, provider = 'openai-compat', state: { writable?: boolean; status?: 'loading' | 'ready' | 'unavailable'; mode?: 'host' | 'memory' } = {}) {
   let stored = { ...initialValue }
   const setKey = vi.fn(async () => ({ ok: true }))
   const setSetting = vi.fn(async (field: string, value: unknown): Promise<boolean | void> => {
@@ -105,7 +105,7 @@ function formHarness(lang = 'zh', initialValue: Record<string, unknown> = { open
     },
     rowText: () => text(row()),
     providerHeadChildren: () => elements(row()).find(element => element.props.className === 'dsh-ig-provider-head-row')!.props.children as Element[],
-    addChannel: () => elements(render()).find(element => element.props['aria-label'] === (lang === 'zh' ? '新增 OpenAI 兼容渠道' : 'Add OpenAI-compatible channel'))!.props.onClick(),
+    addChannel: () => elements(render()).find(element => element.props['aria-label'] === (lang === 'ru' ? 'Добавить OpenAI-совместимый канал' : 'Add OpenAI-compatible channel'))!.props.onClick(),
     channelExists: () => channelRow() !== undefined,
     channelText: () => text(channelRow()),
     channelField: (label: string, value: string) => {
@@ -113,7 +113,7 @@ function formHarness(lang = 'zh', initialValue: Record<string, unknown> = { open
       elements(field).find(element => ['input', 'textarea', 'select'].includes(String(element.type)))!.props.onChange({ target: { value } })
     },
     saveChannel: () => findChannel(element => element.type === 'form')!.props.onSubmit({ preventDefault() {} }),
-    removeChannel: () => findChannel(element => element.type === 'button' && text(element) === (lang === 'zh' ? '删除渠道' : 'Remove channel'))!.props.onClick(),
+    removeChannel: () => findChannel(element => element.type === 'button' && text(element) === (lang === 'ru' ? 'Удалить канал' : 'Remove channel'))!.props.onClick(),
     typeURL: (value: string) => find(element => element.props.type === 'url').props.onChange({ target: { value } }),
     urlValue: () => find(element => element.props.type === 'url').props.value,
     typeKey: (value: string) => find(element => element.props.type === 'password').props.onChange({ target: { value } }),
@@ -135,9 +135,9 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllGlobals() })
 
 describe('settings card credential actions', () => {
-  it.each(['zh', 'en'])('saves and reopens the global cloud timeout in %s', async lang => {
+  it.each(['ru', 'en'])('saves and reopens the global cloud timeout in %s', async lang => {
     const form = formHarness(lang)
-    const label = lang === 'zh' ? '云端生成超时（秒）' : 'Cloud generation timeout (seconds)'
+    const label = lang === 'ru' ? 'Таймаут облачной генерации (секунды)' : 'Cloud generation timeout (seconds)'
     expect(form.settingInput(label).props.value).toBe(150)
     expect(form.settingInput(label).props).toMatchObject({ min: '5', max: '3600', step: '1' })
     form.settingInput(label).props.onChange({ target: { value: '240' } })
@@ -145,12 +145,12 @@ describe('settings card credential actions', () => {
     await vi.waitFor(() => expect(form.setSetting).toHaveBeenCalledWith('cloudTimeoutMs', 240_000))
     hooks.values = []
     expect(form.settingInput(label).props.value).toBe(240)
-    expect(form.cardText()).toContain(lang === 'zh' ? '不影响订阅通道和 ComfyUI' : 'Does not affect subscription channels or ComfyUI')
+    expect(form.cardText()).toContain(lang === 'ru' ? 'Не влияет на каналы подписок и ComfyUI' : 'Does not affect subscription channels or ComfyUI')
   })
 
   it('restores the saved cloud timeout when the host rejects the write', async () => {
-    const form = formHarness('zh', { cloudTimeoutMs: 240_000 })
-    const label = '云端生成超时（秒）'
+    const form = formHarness('ru', { cloudTimeoutMs: 240_000 })
+    const label = 'Таймаут облачной генерации (секунды)'
     form.setSetting.mockRejectedValueOnce(new Error('timeout-write-rejected'))
     form.settingInput(label).props.onChange({ target: { value: '300' } })
     form.settingInput(label).props.onBlur()
@@ -161,17 +161,17 @@ describe('settings card credential actions', () => {
   it.each(['', '4', '3601', '5.5'].flatMap(value =>
     [undefined, 240_000].map(cloudTimeoutMs => ({ value, cloudTimeoutMs })),
   ))('restores the saved cloud timeout on blur for invalid input "$value" ($cloudTimeoutMs)', ({ value, cloudTimeoutMs }) => {
-    const form = formHarness('zh', { cloudTimeoutMs })
-    const label = '云端生成超时（秒）'
+    const form = formHarness('ru', { cloudTimeoutMs })
+    const label = 'Таймаут облачной генерации (секунды)'
     form.settingInput(label).props.onChange({ target: { value } })
     form.settingInput(label).props.onBlur()
     expect(form.settingInput(label).props.value).toBe((cloudTimeoutMs ?? 150_000) / 1000)
     expect(form.setSetting).not.toHaveBeenCalled()
   })
 
-  it.each(['zh', 'en'])('saves and reopens the tldraw license key in %s', async lang => {
+  it.each(['ru', 'en'])('saves and reopens the tldraw license key in %s', async lang => {
     const form = formHarness(lang)
-    const label = lang === 'zh' ? 'tldraw License Key' : 'tldraw license key'
+    const label = lang === 'ru' ? 'tldraw License Key' : 'tldraw license key'
     expect(form.settingInput(label).props.value).toBe('')
     form.settingInput(label).props.onChange({ target: { value: '  tldraw-abc123  ' } })
     form.settingInput(label).props.onBlur()
@@ -179,11 +179,11 @@ describe('settings card credential actions', () => {
     hooks.values = []
     form.expandAdvanced()
     expect(form.settingInput(label).props.value).toBe('tldraw-abc123')
-    expect(form.cardText()).toContain(lang === 'zh' ? '约 5 秒后停止渲染' : 'stops rendering after about five seconds')
+    expect(form.cardText()).toContain(lang === 'ru' ? 'через ~5 секунд перестаёт отрисовываться' : 'stops rendering after about five seconds')
   })
 
   it('restores the saved tldraw license key when the host rejects the write', async () => {
-    const form = formHarness('zh', { tldrawLicenseKey: 'tldraw-saved' })
+    const form = formHarness('ru', { tldrawLicenseKey: 'tldraw-saved' })
     form.setSetting.mockRejectedValueOnce(new Error('license-write-rejected'))
     form.settingInput('tldraw License Key').props.onChange({ target: { value: 'tldraw-other' } })
     form.settingInput('tldraw License Key').props.onBlur()
@@ -192,7 +192,7 @@ describe('settings card credential actions', () => {
   })
 
   it('keeps a newer tldraw license draft when a stale snapshot and save land later', async () => {
-    const form = formHarness('zh', { tldrawLicenseKey: 'tldraw-old' })
+    const form = formHarness('ru', { tldrawLicenseKey: 'tldraw-old' })
     let resolveSave!: (value: boolean | void) => void
     form.setSetting.mockImplementationOnce(() => new Promise(resolve => { resolveSave = resolve }))
     const label = 'tldraw License Key'
@@ -206,12 +206,12 @@ describe('settings card credential actions', () => {
     form.syncScope()
     expect(form.settingInput(label).props.value).toBe('tldraw-b')
     resolveSave(true)
-    await vi.waitFor(() => expect(form.cardText()).toContain('已保存'))
+    await vi.waitFor(() => expect(form.cardText()).toContain('Сохранено'))
     expect(form.settingInput(label).props.value).toBe('tldraw-b')
   })
 
   it('keeps a newer tldraw license draft when the earlier save fails', async () => {
-    const form = formHarness('zh', { tldrawLicenseKey: 'tldraw-old' })
+    const form = formHarness('ru', { tldrawLicenseKey: 'tldraw-old' })
     let rejectSave!: (error: Error) => void
     form.setSetting.mockImplementationOnce(() => new Promise((_, reject) => { rejectSave = reject }))
     const label = 'tldraw License Key'
@@ -224,7 +224,7 @@ describe('settings card credential actions', () => {
   })
 
   it('lets the newest of two in-flight tldraw license saves win', async () => {
-    const form = formHarness('zh', { tldrawLicenseKey: 'tldraw-old' })
+    const form = formHarness('ru', { tldrawLicenseKey: 'tldraw-old' })
     const resolvers: Array<(value: boolean | void) => void> = []
     form.setSetting.mockImplementation((_field: string, _value: unknown) => new Promise(resolve => { resolvers.push(resolve) }))
     const label = 'tldraw License Key'
@@ -238,12 +238,12 @@ describe('settings card credential actions', () => {
     await new Promise(resolve => setTimeout(resolve, 0))
     expect(form.settingInput(label).props.value).toBe('tldraw-b')
     resolvers[1]!(true)
-    await vi.waitFor(() => expect(form.cardText()).toContain('已保存'))
+    await vi.waitFor(() => expect(form.cardText()).toContain('Сохранено'))
     expect(form.settingInput(label).props.value).toBe('tldraw-b')
   })
 
   it('adopts an external tldraw license change while the draft is untouched', () => {
-    const form = formHarness('zh', { tldrawLicenseKey: 'tldraw-a' })
+    const form = formHarness('ru', { tldrawLicenseKey: 'tldraw-a' })
     const label = 'tldraw License Key'
     expect(form.settingInput(label).props.value).toBe('tldraw-a')
     form.hostSet('tldrawLicenseKey', 'tldraw-b')
@@ -252,7 +252,7 @@ describe('settings card credential actions', () => {
   })
 
   it('writes a tldraw license key once when Enter is followed by blur', async () => {
-    const form = formHarness('zh')
+    const form = formHarness('ru')
     const label = 'tldraw License Key'
     form.settingInput(label).props.onChange({ target: { value: 'tldraw-abc123' } })
     form.settingInput(label).props.onKeyDown({ key: 'Enter' })
@@ -262,28 +262,28 @@ describe('settings card credential actions', () => {
   })
 
   it('keeps unsaved provider drafts when a proxy-only snapshot lands', () => {
-    const form = formHarness('zh', { openaiCompatBaseURL: 'https://relay.example/v1', openaiCompatModel: 'generation-model' })
+    const form = formHarness('ru', { openaiCompatBaseURL: 'https://relay.example/v1', openaiCompatModel: 'generation-model' })
     form.syncScope() // mount-time sync seeds the last persisted derivation
     // Two in-progress edits in the same row, neither saved yet.
     form.typeURL('https://draft.example/v1')
-    form.field('图生图模型', 'draft-edit-model')
+    form.field('Модель image-to-image', 'draft-edit-model')
     // A host push that only carries proxy settings must not reset either draft.
     form.hostSet('providerProxies', { 'openai-compat': { mode: 'direct' } })
     form.syncScope()
     expect(form.urlValue()).toBe('https://draft.example/v1')
-    expect(form.settingInput('图生图模型').props.value).toBe('draft-edit-model')
+    expect(form.settingInput('Модель image-to-image').props.value).toBe('draft-edit-model')
     // A field without a draft keeps tracking its persisted value.
     form.hostSet('openaiCompatModel', 'host-generation-model')
     form.syncScope()
-    expect(form.settingInput('默认模型').props.value).toBe('host-generation-model')
+    expect(form.settingInput('Модель по умолчанию').props.value).toBe('host-generation-model')
     expect(form.urlValue()).toBe('https://draft.example/v1')
   })
 
   it('adopts host model-list updates after an unchanged blur rebuilds the models array', async () => {
-    const form = formHarness('zh', { openaiCompatBaseURL: 'https://relay.example/v1', openaiCompatModel: 'generation-model' })
+    const form = formHarness('ru', { openaiCompatBaseURL: 'https://relay.example/v1', openaiCompatModel: 'generation-model' })
     form.syncScope()
     // Blurring the untouched default-model input rebuilds the models array with equal contents.
-    form.settingInput('默认模型').props.onBlur()
+    form.settingInput('Модель по умолчанию').props.onBlur()
     // A host-side list update must still reach the row and survive a save.
     form.hostSet('openaiCompatModels', ['host-a', 'host-b'])
     form.syncScope()
@@ -291,10 +291,10 @@ describe('settings card credential actions', () => {
     await vi.waitFor(() => expect(form.setSetting).toHaveBeenCalledWith('openaiCompatModels', expect.arrayContaining(['host-a', 'host-b'])))
   })
 
-  it.each(['zh', 'en'])('saves, reopens and clears the separate edit model with the SiliconFlow format in %s', async lang => {
+  it.each(['ru', 'en'])('saves, reopens and clears the separate edit model with the SiliconFlow format in %s', async lang => {
     const form = formHarness(lang, { openaiCompatBaseURL: 'https://relay.example/v1', openaiCompatModel: 'generation-model' })
-    const modelLabel = lang === 'zh' ? '图生图模型' : 'Editing model'
-    const formatLabel = lang === 'zh' ? '图生图请求形态' : 'Edit request format'
+    const modelLabel = lang === 'ru' ? 'Модель image-to-image' : 'Editing model'
+    const formatLabel = lang === 'ru' ? 'Формат запроса image-to-image' : 'Edit request format'
     form.field(modelLabel, ' Qwen/Qwen-Image-Edit ')
     form.field(formatLabel, 'siliconflowJson')
     form.save()
@@ -303,32 +303,32 @@ describe('settings card credential actions', () => {
     expect(form.setSetting).toHaveBeenCalledWith('openaiCompatModel', 'generation-model')
     hooks.values = []
     form.expand()
-    expect(form.rowText()).toContain(lang === 'zh' ? '编辑尺寸由参考图决定' : 'Edit dimensions follow the reference')
+    expect(form.rowText()).toContain(lang === 'ru' ? 'Размер правки определяется референсом' : 'Edit dimensions follow the reference')
     form.field(modelLabel, '')
     form.save()
     await vi.waitFor(() => expect(form.setSetting).toHaveBeenCalledWith('openaiCompatEditModel', ''))
   })
 
   it('automatically recognizes the official SiliconFlow endpoint while keeping reference instructions visible', () => {
-    const form = formHarness('zh', { openaiCompatBaseURL: 'https://api.siliconflow.cn/v1', openaiCompatModel: 'Qwen/Qwen-Image', openaiCompatEditModel: 'Qwen/Qwen-Image-Edit-2509' })
-    expect(form.rowText()).toContain('自动：官方接口 JSON 格式')
-    expect(form.rowText()).toContain('Edit-2509 最多三张')
-    expect(form.rowText()).toContain('附加 JSON 字段')
+    const form = formHarness('ru', { openaiCompatBaseURL: 'https://api.siliconflow.cn/v1', openaiCompatModel: 'Qwen/Qwen-Image', openaiCompatEditModel: 'Qwen/Qwen-Image-Edit-2509' })
+    expect(form.rowText()).toContain('Авто: JSON-формат официального интерфейса')
+    expect(form.rowText()).toContain('Edit-2509 — до трёх')
+    expect(form.rowText()).toContain('Дополнительные JSON-поля')
   })
 
-  it.each(['拉取模型', '测试连接'])('requires saving a changed Google protocol before %s', action => {
+  it.each(['Получить модели', 'Проверить соединение'])('requires saving a changed Google protocol before %s', action => {
     const fetch = vi.fn()
     vi.stubGlobal('fetch', fetch)
-    const form = formHarness('zh', {}, 'google')
-    form.field('请求协议', 'native')
+    const form = formHarness('ru', {}, 'google')
+    form.field('Протокол запроса', 'native')
     form.click(action)
-    expect(form.rowText()).toContain('请求协议尚未保存')
+    expect(form.rowText()).toContain('Протокол запроса не сохранён')
     expect(fetch).not.toHaveBeenCalled()
   })
 
-  it.each(['zh', 'en'])('saves and reopens the Google native protocol setting in %s', async lang => {
+  it.each(['ru', 'en'])('saves and reopens the Google native protocol setting in %s', async lang => {
     const form = formHarness(lang, {}, 'google')
-    form.field(lang === 'zh' ? '请求协议' : 'Request protocol', 'native')
+    form.field(lang === 'ru' ? 'Протокол запроса' : 'Request protocol', 'native')
     form.typeURL('https://relay.example/v1beta')
     form.save()
     await vi.waitFor(() => expect(form.setSetting).toHaveBeenCalledWith('googleNative', true))
@@ -336,7 +336,7 @@ describe('settings card credential actions', () => {
     hooks.values = []
     form.expand()
     expect(form.rowText()).toContain('https://example.com/v1beta')
-    form.field(lang === 'zh' ? '请求协议' : 'Request protocol', 'interactions')
+    form.field(lang === 'ru' ? 'Протокол запроса' : 'Request protocol', 'interactions')
     form.save()
     await vi.waitFor(() => expect(form.setSetting).toHaveBeenCalledWith('googleNative', false))
   })
@@ -345,18 +345,18 @@ describe('settings card credential actions', () => {
     { openaiCompatBaseURL: 'https://token.sensenova.cn/v1', openaiCompatModel: 'sensenova-u1.5-lite' },
     { openaiCompatBaseURL: 'https://workspace-123.cn-beijing.maas.aliyuncs.com/compatible-mode/v1', openaiCompatModel: 'qwen-image-3.0' },
   ])('exposes JSON edit fields for a recognized official endpoint without a manual format switch', async config => {
-    const form = formHarness('zh', config)
-    expect(form.rowText()).toContain('自动：官方接口 JSON 格式')
-    form.field('附加 JSON 字段', '{"watermark":false,"prompt_extend":false}')
+    const form = formHarness('ru', config)
+    expect(form.rowText()).toContain('Авто: JSON-формат официального интерфейса')
+    form.field('Дополнительные JSON-поля', '{"watermark":false,"prompt_extend":false}')
     form.save()
     await vi.waitFor(() => expect(form.setSetting).toHaveBeenCalledWith('openaiCompatEditExtra', { watermark: false, prompt_extend: false }))
   })
   it('saves independent resolution, quality and generation JSON fields', async () => {
     const form = formHarness()
-    form.field('自定义分辨率表', '{"16:9":{"2K":"2048x1152"}}')
-    form.field('默认生成质量', ' high ')
-    form.field('可选生成质量', 'low, high, high')
-    form.field('文生图附加字段', '{"watermark":false,"prompt_extend":false}')
+    form.field('Таблица пользовательских размеров', '{"16:9":{"2K":"2048x1152"}}')
+    form.field('Качество генерации по умолчанию', ' high ')
+    form.field('Доступные значения качества', 'low, high, high')
+    form.field('Дополнительные поля text-to-image', '{"watermark":false,"prompt_extend":false}')
     form.save()
     await vi.waitFor(() => expect(form.setSetting).toHaveBeenCalledWith('openaiCompatExtraBody', { watermark: false, prompt_extend: false }))
     expect(form.setSetting).toHaveBeenCalledWith('openaiCompatSizes', { '16:9': { '2K': '2048x1152' } })
@@ -366,26 +366,26 @@ describe('settings card credential actions', () => {
   it.each(['[]', '{broken'])('rejects invalid generation JSON %s before any settings or key write', async invalid => {
     const form = formHarness()
     form.typeKey('test-draft')
-    form.field('文生图附加字段', invalid)
+    form.field('Дополнительные поля text-to-image', invalid)
     form.save()
-    await vi.waitFor(() => expect(form.rowText()).toContain('合法的 JSON 对象'))
+    await vi.waitFor(() => expect(form.rowText()).toContain('корректным JSON-объектом'))
     expect(form.setSetting).not.toHaveBeenCalled()
     expect(form.setKey).not.toHaveBeenCalled()
   })
   it('rejects unsupported official sizes before saving any field', async () => {
-    const form = formHarness('zh', { openaiModel: 'gpt-image-2' }, 'openai')
-    form.field('自定义分辨率表', '{"1:1":{"4K":"4096x4096"}}')
+    const form = formHarness('ru', { openaiModel: 'gpt-image-2' }, 'openai')
+    form.field('Таблица пользовательских размеров', '{"1:1":{"4K":"4096x4096"}}')
     form.save()
-    await vi.waitFor(() => expect(form.rowText()).toContain('尺寸'))
+    await vi.waitFor(() => expect(form.rowText()).toContain('размер'))
     expect(form.setSetting).not.toHaveBeenCalled()
   })
-  it.each(['拉取模型', '测试连接'])('asks to save before %s without sending a request or storing the draft', async action => {
+  it.each(['Получить модели', 'Проверить соединение'])('asks to save before %s without sending a request or storing the draft', async action => {
     const fetch = vi.fn(async (_url: string, _init: RequestInit) => ({ ok: true, json: async (): Promise<Record<string, unknown>> => ({ ok: false, reason: 'missing-key' }) }))
     vi.stubGlobal('fetch', fetch)
     const form = formHarness()
     form.typeKey('  sk-draft  ')
     form.click(action)
-    await vi.waitFor(() => expect(form.rowText()).toContain('请先保存 API Key'))
+    await vi.waitFor(() => expect(form.rowText()).toContain('Сначала сохраните API Key'))
     expect(fetch).not.toHaveBeenCalled()
     expect(form.setKey).not.toHaveBeenCalled()
     expect(form.keyValue()).toBe('  sk-draft  ')
@@ -409,30 +409,30 @@ describe('settings card credential actions', () => {
     const fetch = vi.fn(async (_url: string, _init: RequestInit) => ({ ok: true, json: async (): Promise<Record<string, unknown>> => ({ ok: false, reason: 'missing-key' }) }))
     vi.stubGlobal('fetch', fetch)
     const form = formHarness()
-    form.click('拉取模型')
-    await vi.waitFor(() => expect(form.rowText()).toContain('Key 未配置'))
-    form.click('测试连接')
-    await vi.waitFor(() => expect(form.rowText().match(/Key 未配置/g)).toHaveLength(2))
+    form.click('Получить модели')
+    await vi.waitFor(() => expect(form.rowText()).toContain('Key не настроен'))
+    form.click('Проверить соединение')
+    await vi.waitFor(() => expect(form.rowText().match(/Key не настроен/g)).toHaveLength(2))
     form.typeKey('  sk-saved  ')
     form.save()
-    await vi.waitFor(() => expect(form.rowText()).toContain('已保存'))
+    await vi.waitFor(() => expect(form.rowText()).toContain('Сохранено'))
     expect(form.setKey).toHaveBeenCalledWith('DSH_IMAGE_GEN_OPENAI_COMPAT_KEY', 'sk-saved')
     expect(form.keyValue()).toBe('')
-    expect(form.rowText()).not.toContain('Key 未配置')
+    expect(form.rowText()).not.toContain('Key не настроен')
     fetch.mockResolvedValue({ ok: true, json: async () => ({ ok: true, models: ['gpt-image-1'] }) })
-    form.click('拉取模型')
+    form.click('Получить модели')
     await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(3))
     expect(JSON.parse(fetch.mock.calls[2]![1].body as string)).toEqual({ provider: 'openai-compat', action: 'models' })
   })
 
-  it.each(['拉取模型', '测试连接'])('disables saving until the outstanding %s request finishes', async action => {
+  it.each(['Получить модели', 'Проверить соединение'])('disables saving until the outstanding %s request finishes', async action => {
     let finish!: (response: Response) => void
     vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>(resolve => { finish = resolve })))
     const form = formHarness()
     form.click(action)
-    expect(form.disabled('保存')).toBe(true)
+    expect(form.disabled('Сохранить')).toBe(true)
     finish(new Response(JSON.stringify({ ok: false, reason: 'missing-key' })))
-    await vi.waitFor(() => expect(form.disabled('保存')).toBe(false))
+    await vi.waitFor(() => expect(form.disabled('Сохранить')).toBe(false))
   })
 
   it('disables model fetching and probing while the key is being saved', async () => {
@@ -441,23 +441,23 @@ describe('settings card credential actions', () => {
     form.setSetting.mockImplementationOnce(() => new Promise<void>(resolve => { finish = resolve }))
     form.typeKey('sk-draft')
     form.save()
-    expect(form.disabled('拉取模型')).toBe(true)
-    expect(form.disabled('测试连接')).toBe(true)
+    expect(form.disabled('Получить модели')).toBe(true)
+    expect(form.disabled('Проверить соединение')).toBe(true)
     finish()
-    await vi.waitFor(() => expect(form.disabled('测试连接')).toBe(false))
-    expect(form.disabled('拉取模型')).toBe(false)
+    await vi.waitFor(() => expect(form.disabled('Проверить соединение')).toBe(false))
+    expect(form.disabled('Получить модели')).toBe(false)
   })
 
   it('preserves the draft and earlier model error when saving fails', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({ ok: false, reason: 'missing-key' }) })))
     const form = formHarness()
-    form.click('拉取模型')
-    await vi.waitFor(() => expect(form.rowText()).toContain('Key 未配置'))
+    form.click('Получить модели')
+    await vi.waitFor(() => expect(form.rowText()).toContain('Key не настроен'))
     form.typeKey('sk-draft')
     form.setSetting.mockRejectedValueOnce(new Error('Settings unavailable'))
     form.save()
     await vi.waitFor(() => expect(form.rowText()).toContain('Settings unavailable'))
-    expect(form.rowText()).toContain('Key 未配置')
+    expect(form.rowText()).toContain('Key не настроен')
     expect(form.keyValue()).toBe('sk-draft')
     expect(form.setKey).not.toHaveBeenCalled()
   })
@@ -468,7 +468,7 @@ describe('settings card compat channels', () => {
     const form = formHarness()
     const children = form.providerHeadChildren()
     expect(children[0]!.props.className).toBe('dsh-ig-provider-head')
-    expect(children[1]!.props['aria-label']).toBe('新增 OpenAI 兼容渠道')
+    expect(children[1]!.props['aria-label']).toBe('Добавить OpenAI-совместимый канал')
   })
 
   it('removes an unsaved draft immediately without writing settings', async () => {
@@ -484,18 +484,18 @@ describe('settings card compat channels', () => {
   it('saves a newly added channel with its own endpoint and model', async () => {
     const form = formHarness()
     form.addChannel()
-    form.channelField('接口地址', 'https://relay-b.example/v1')
-    form.channelField('默认模型', 'relay-b-model')
+    form.channelField('Адрес интерфейса', 'https://relay-b.example/v1')
+    form.channelField('Модель по умолчанию', 'relay-b-model')
     form.saveChannel()
     await vi.waitFor(() => expect(form.setSetting).toHaveBeenCalledWith('openaiCompatChannels', [
-      expect.objectContaining({ label: 'OpenAI 兼容 2', baseURL: 'https://relay-b.example/v1', model: 'relay-b-model', models: ['relay-b-model'] }),
+      expect.objectContaining({ label: 'OpenAI Compatible 2', baseURL: 'https://relay-b.example/v1', model: 'relay-b-model', models: ['relay-b-model'] }),
     ]))
     expect(form.channelExists()).toBe(true)
   })
 
   it('removes a persisted channel after the accepted write and resets its active selection', async () => {
     vi.stubGlobal('window', { confirm: vi.fn(() => true) })
-    const form = formHarness('zh', {
+    const form = formHarness('ru', {
       openaiCompatActiveChannel: 'relay-b',
       openaiCompatChannels: [{ id: 'relay-b', label: 'Relay B', keyRef: 'DSH_IMAGE_GEN_OPENAI_COMPAT_KEY_RELAY_B', baseURL: 'https://relay-b.example/v1', model: 'relay-b-model' }],
     })
@@ -518,10 +518,10 @@ describe('settings card host state', () => {
     expect(form.cardText()).not.toContain('Settings are loading')
   })
   it('explains remote memory mode instead of telling users to edit a profile file', () => {
-    const form = formHarness('zh', {}, 'openai-compat', { writable: false, status: 'unavailable', mode: 'memory' })
-    expect(form.cardText()).toContain('当前连接不支持保存到宿主')
-    expect(form.cardText()).not.toContain('设置由配置文件提供')
-    expect(form.disabled('保存')).toBe(true)
+    const form = formHarness('ru', {}, 'openai-compat', { writable: false, status: 'unavailable', mode: 'memory' })
+    expect(form.cardText()).toContain('не поддерживает сохранение на хост')
+    expect(form.cardText()).not.toContain('Настройки заданы файлом конфигурации')
+    expect(form.disabled('Сохранить')).toBe(true)
   })
 
   it('blocks writes while the real host form is loading even when writable is true', async () => {
@@ -535,44 +535,44 @@ describe('settings card host state', () => {
   })
 
   it('explains an unavailable namespace and refuses writes without claiming success', async () => {
-    const form = formHarness('zh', {}, 'openai-compat', { writable: true, status: 'unavailable', mode: 'host' })
-    expect(form.cardText()).toContain('宿主尚未提供图像生成设置')
-    expect(form.disabled('保存')).toBe(true)
+    const form = formHarness('ru', {}, 'openai-compat', { writable: true, status: 'unavailable', mode: 'host' })
+    expect(form.cardText()).toContain('Хост ещё не предоставил настройки генерации изображений')
+    expect(form.disabled('Сохранить')).toBe(true)
     form.save()
-    await vi.waitFor(() => expect(form.rowText()).toContain('宿主尚未提供图像生成设置'))
+    await vi.waitFor(() => expect(form.rowText()).toContain('Хост ещё не предоставил настройки генерации изображений'))
     expect(form.setSetting).not.toHaveBeenCalled()
   })
 
   it('keeps an actual read-only document distinct from unavailable services', () => {
-    const form = formHarness('zh', {}, 'openai-compat', { writable: false, status: 'ready', mode: 'host' })
-    expect(form.cardText()).toContain('设置由配置文件提供')
-    expect(form.cardText()).not.toContain('宿主尚未提供图像生成设置')
-    expect(form.disabled('保存')).toBe(true)
+    const form = formHarness('ru', {}, 'openai-compat', { writable: false, status: 'ready', mode: 'host' })
+    expect(form.cardText()).toContain('Настройки заданы файлом конфигурации')
+    expect(form.cardText()).not.toContain('Хост ещё не предоставил настройки генерации изображений')
+    expect(form.disabled('Сохранить')).toBe(true)
   })
 })
 
 describe('settings card endpoint actions', () => {
-  it.each(['拉取模型', '测试连接'])('asks to save a newly entered relay address before %s', async action => {
+  it.each(['Получить модели', 'Проверить соединение'])('asks to save a newly entered relay address before %s', async action => {
     const fetch = vi.fn(async () => ({ ok: true, json: async () => ({ ok: false, reason: 'error', message: 'Base URL is not configured' }) }))
     vi.stubGlobal('fetch', fetch)
-    const form = formHarness('zh', {})
+    const form = formHarness('ru', {})
     form.typeURL('https://relay.example/v1')
     form.click(action)
-    expect(form.rowText()).toContain('接口地址尚未保存，请先点击保存')
+    expect(form.rowText()).toContain('Адрес интерфейса не сохранён')
     expect(fetch).not.toHaveBeenCalled()
     expect(form.setSetting).not.toHaveBeenCalled()
   })
 
-  it.each(['拉取模型', '测试连接'])('asks for an empty relay address before %s', action => {
+  it.each(['Получить модели', 'Проверить соединение'])('asks for an empty relay address before %s', action => {
     const fetch = vi.fn()
     vi.stubGlobal('fetch', fetch)
-    const form = formHarness('zh', {})
+    const form = formHarness('ru', {})
     form.click(action)
-    expect(form.rowText()).toContain('请填写接口地址并保存')
+    expect(form.rowText()).toContain('Укажите и сохраните адрес интерфейса')
     expect(fetch).not.toHaveBeenCalled()
   })
 
-  it.each(['拉取模型', '测试连接'])('allows %s after the edited address is saved', async action => {
+  it.each(['Получить модели', 'Проверить соединение'])('allows %s after the edited address is saved', async action => {
     const fetch = vi.fn(async () => ({ ok: true, json: async () => ({ ok: true, models: ['gpt-image-1'] }) }))
     vi.stubGlobal('fetch', fetch)
     const form = formHarness()
@@ -580,7 +580,7 @@ describe('settings card endpoint actions', () => {
     form.click(action)
     expect(fetch).not.toHaveBeenCalled()
     form.save()
-    await vi.waitFor(() => expect(form.rowText()).toContain('已保存'))
+    await vi.waitFor(() => expect(form.rowText()).toContain('Сохранено'))
     expect(form.setSetting).toHaveBeenCalledWith('openaiCompatBaseURL', 'https://replacement.example/v1')
     form.click(action)
     await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(1))
@@ -593,17 +593,17 @@ describe('settings card endpoint actions', () => {
     form.typeURL('https://replacement.example/v1')
     form.setSetting.mockImplementationOnce(async () => {}).mockResolvedValueOnce(false)
     form.save()
-    await vi.waitFor(() => expect(form.rowText()).toContain('设置未能保存'))
-    form.click('拉取模型')
-    expect(form.rowText()).toContain('接口地址尚未保存，请先点击保存')
+    await vi.waitFor(() => expect(form.rowText()).toContain('Не удалось сохранить один из параметров'))
+    form.click('Получить модели')
+    expect(form.rowText()).toContain('Адрес интерфейса не сохранён')
     expect(fetch).not.toHaveBeenCalled()
   })
 
-  it.each(['拉取模型', '测试连接'])('localizes a missing saved address returned by the host during %s', async action => {
+  it.each(['Получить модели', 'Проверить соединение'])('localizes a missing saved address returned by the host during %s', async action => {
     vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({ ok: false, reason: 'error', message: 'Base URL is not configured' }) })))
     const form = formHarness()
     form.click(action)
-    await vi.waitFor(() => expect(form.rowText()).toContain('未读取到已保存的接口地址，请保存后重试'))
+    await vi.waitFor(() => expect(form.rowText()).toContain('Сохранённый адрес интерфейса не найден'))
     expect(form.rowText()).not.toContain('Base URL is not configured')
   })
 

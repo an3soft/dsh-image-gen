@@ -89,7 +89,7 @@ interface InspirationSourceMeta {
 function parseInspirationSource(value: unknown, meta: InspirationSourceMeta): ResolvedSource {
   const document = record(value)
   const cases = Array.isArray(document?.cases) ? document.cases : []
-  if (cases.length === 0 || cases.length > MAX_INSPIRATION_CASES) throw new Error('素材索引案例数量无效')
+  if (cases.length === 0 || cases.length > MAX_INSPIRATION_CASES) throw new Error('Недопустимое количество кейсов в индексе материалов')
 
   const seen = new Set<string>()
   const parsedCases: ResolvedCase[] = []
@@ -118,7 +118,7 @@ function parseInspirationSource(value: unknown, meta: InspirationSourceMeta): Re
       imagePath,
     })
   }
-  if (parsedCases.length === 0) throw new Error('素材索引不包含可用案例')
+  if (parsedCases.length === 0) throw new Error('Индекс материалов не содержит доступных кейсов')
 
   const source: ResolvedSource = {
     id: meta.id,
@@ -146,7 +146,7 @@ export function parseInspirationSnapshot(
     sources: [
       parseInspirationSource(value, {
         id: INSPIRATION_SOURCE_ID,
-        label: 'GPT Image 2 案例库',
+        label: 'Библиотека кейсов GPT Image 2',
         repository: INSPIRATION_SOURCE_REPOSITORY,
         version,
         updatedAt,
@@ -222,7 +222,7 @@ export const BUNDLED_INSPIRATION_CATALOG: ResolvedInspirationCatalog = {
     parseInspirationSnapshot(rawCases).sources[0]!,
     parseInspirationSource(rawHanddrawCases, {
       id: HANDDRAW_SOURCE_ID,
-      label: '手绘风格图鉴',
+      label: 'Каталог hand-drawn стилей',
       repository: HANDDRAW_SOURCE_REPOSITORY,
       version: HANDDRAW_SOURCE_VERSION,
       updatedAt: HANDDRAW_SOURCE_UPDATED_AT,

@@ -1,5 +1,11 @@
 node_modules/
-lib/
+lib/*
+!lib/index.js
+!lib/client.js
+!lib/types/
+lib/types/**/*.js
+lib/types/**/*.js.map
+lib/types/**/*.json
 *.tgz
 .DS_Store
 *.log

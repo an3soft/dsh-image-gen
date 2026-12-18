@@ -29,7 +29,7 @@ vi.mock('../src/client/gif-sheet.js', async importOriginal => ({
   encodeSheetWithinLimit: async (_canvas: unknown, plan: GifSheetPlan) => ({ blob: new Blob(['sheet'], { type: 'image/png' }), mediaType: 'image/png', plan }),
 }))
 
-const t = gifT('zh')
+const t = gifT('ru')
 
 beforeEach(() => { vi.useFakeTimers() })
 afterEach(() => {
@@ -211,7 +211,7 @@ describe('sending a frame edit', () => {
     await settle()
     expect(edit.status.getSnapshot()).toEqual({
       ...idle,
-      done: { message: '改好了：已按评论逐帧修改，存为新版本，用了 30 秒。旧版本保留，可以切回。', still: false },
+      done: { message: 'Готово: анимация перерисована по кадрам по комментариям и сохранена как новая версия за 30 с. Предыдущая версия сохранена, к ней можно вернуться.', still: false },
     })
     expect(input.onSent).not.toHaveBeenCalled()
     expect(busy.setRunning).toHaveBeenLastCalledWith(false)
@@ -226,7 +226,7 @@ describe('sending a frame edit', () => {
     await sendAndAnswer(edit, server, reply('image/png'))
     await vi.advanceTimersByTimeAsync(GIF_EDIT_FINISH_MS)
     expect(input.addRevision).toHaveBeenCalledOnce()
-    expect(edit.status.getSnapshot().done).toEqual({ message: GIF_TEXT.zh.gifEditStill, still: true })
+    expect(edit.status.getSnapshot().done).toEqual({ message: GIF_TEXT.ru.gifEditStill, still: true })
     expect(input.onSent).not.toHaveBeenCalled()
   })
 
@@ -257,7 +257,7 @@ describe('sending a frame edit', () => {
     edit.setEditorOpen(false)
     filing.release()
     await settle()
-    expect(input.onSent).toHaveBeenCalledWith(GIF_TEXT.zh.gifEditDone)
+    expect(input.onSent).toHaveBeenCalledWith(GIF_TEXT.ru.gifEditDone)
     expect(edit.status.getSnapshot()).toEqual(idle)
   })
 
@@ -362,10 +362,10 @@ describe('finished edit in the plain preview', () => {
   const edit = (done: GifEdit['done']) => ({ t, availability: undefined, done }) as unknown as GifEdit
 
   it('shows the outcome where the GIF preview has it, and nothing without one', () => {
-    const markup = renderToStaticMarkup(createElement(GifEditDoneDock, { edit: edit({ message: GIF_TEXT.zh.gifEditStill, still: true }), onFinish() {} }))
+    const markup = renderToStaticMarkup(createElement(GifEditDoneDock, { edit: edit({ message: GIF_TEXT.ru.gifEditStill, still: true }), onFinish() {} }))
     expect(markup).toMatch(/^<div class="dsh-ig-gif-dock is-plain"><div class="dsh-ig-gif-edit is-done"><p class="dsh-ig-gif-edit-done-text" role="status">/)
-    expect(markup).toContain(GIF_TEXT.zh.gifEditStill)
-    expect(markup).toContain('>完成</button>')
+    expect(markup).toContain(GIF_TEXT.ru.gifEditStill)
+    expect(markup).toContain('>Готово</button>')
     expect(renderToStaticMarkup(createElement(GifEditDoneDock, { edit: edit(undefined), onFinish() {} }))).toBe('')
   })
 })

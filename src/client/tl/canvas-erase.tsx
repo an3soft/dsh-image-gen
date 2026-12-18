@@ -60,7 +60,7 @@ export interface CanvasEraseTarget {
 }
 
 export interface CanvasEraseContextValue {
-  lang: 'zh' | 'en'
+  lang: 'ru' | 'en'
   editTarget?: CanvasEraseTarget | undefined
   editTargetRef: { current: CanvasEraseTarget | undefined }
   sessionActive: boolean
@@ -68,7 +68,7 @@ export interface CanvasEraseContextValue {
 }
 
 export const CanvasEraseTargetContext = createContext<CanvasEraseContextValue>({
-  lang: 'zh',
+  lang: 'ru',
   editTargetRef: { current: undefined },
   sessionActive: false,
   setSessionActive: () => {},
@@ -245,39 +245,39 @@ interface EraseCopy {
   aspectMismatch: (width: number, height: number, resultWidth: number, resultHeight: number) => string
 }
 
-const COPY: Record<'zh' | 'en', EraseCopy> = {
-  zh: {
-    erase: '擦除',
-    redraw: '局部重绘',
-    unsupported: '请先在工作台选择支持图生图的渠道',
-    thickness: '粗细',
-    brushLevels: { s: '细', m: '中', l: '粗', xl: '特粗' },
-    undo: '撤销',
-    clear: '清除',
-    run: '执行擦除',
-    redrawRun: '执行重绘',
-    cancel: '取消',
-    close: '关闭',
-    erasing: '正在擦除',
-    redrawing: '正在重绘',
-    redrawPlaceholder: '改成什么？例如：一朵粉色的小花',
-    redrawCaption: '新内容会限制在涂抹范围内，想画大一点的东西就涂大一点',
-    emptyMask: '请先涂抹要擦除的区域',
-    ratioUnsupported: '当前渠道不支持这张图片的比例，请换用支持「自动」比例的渠道',
-    editUnsupported: '请先在工作台选择支持图生图的渠道',
-    requestFailed: '擦除请求失败',
-    safetyRejected: '渠道的安全审核拒绝了这次请求。破坏、暴力、真实人物或敏感内容常被拦截，可以换一张图、换个说法，或改用其他渠道。',
-    resultTooLarge: '结果图片超出大小限制，原图没有被修改',
-    galleryPrompt: '擦除涂抹区域',
-    redrawGalleryPrompt: (instruction: string) => `局部重绘：${instruction}`,
-    originalUnavailable: '无法读取原图，请重新加载图片后重试。',
-    imageChanged: '图片已在其他地方修改，请检查后重试。',
-    imageLocked: '图片已锁定，解除锁定后重试。',
-    gallerySaveFailed: '图片已更新，但保存到画廊失败。',
-    retrySave: '重试保存',
-    exportFailed: '无法读取涂抹区域，请重试。',
-    seconds: (seconds: number) => `${seconds} 秒`,
-    aspectMismatch: (width: number, height: number, resultWidth: number, resultHeight: number) => `渠道返回的图片比例与原图不一致（原图 ${width}×${height}，返回 ${resultWidth}×${resultHeight}），原图没有被修改`,
+const COPY: Record<'ru' | 'en', EraseCopy> = {
+  ru: {
+    erase: 'Стереть',
+    redraw: 'Локальная перерисовка',
+    unsupported: 'Сначала выберите в Studio канал с поддержкой image-to-image',
+    thickness: 'Толщина',
+    brushLevels: { s: 'Тонкая', m: 'Средняя', l: 'Толстая', xl: 'Очень толстая' },
+    undo: 'Отменить',
+    clear: 'Очистить',
+    run: 'Выполнить стирание',
+    redrawRun: 'Выполнить перерисовку',
+    cancel: 'Отмена',
+    close: 'Закрыть',
+    erasing: 'Стирание',
+    redrawing: 'Перерисовка',
+    redrawPlaceholder: 'На что заменить? Например: маленький розовый цветок',
+    redrawCaption: 'Новое содержимое останется в пределах закрашенной области; для крупного объекта закрасьте больше',
+    emptyMask: 'Сначала закрасьте область для стирания',
+    ratioUnsupported: 'Текущий канал не поддерживает соотношение сторон этого изображения; выберите канал с поддержкой «Авто»',
+    editUnsupported: 'Сначала выберите в Studio канал с поддержкой image-to-image',
+    requestFailed: 'Не удалось выполнить запрос стирания',
+    safetyRejected: 'Модерация канала отклонила запрос. Разрушения, насилие, реальные люди или деликатный контент часто блокируются; попробуйте другое изображение, другую формулировку или другой канал.',
+    resultTooLarge: 'Результат превышает лимит размера; оригинал не изменён',
+    galleryPrompt: 'Стёртая закрашенная область',
+    redrawGalleryPrompt: (instruction: string) => `Локальная перерисовка: ${instruction}`,
+    originalUnavailable: 'Не удалось прочитать исходное изображение; перезагрузите его и повторите попытку.',
+    imageChanged: 'Изображение изменено в другом месте; проверьте и повторите попытку.',
+    imageLocked: 'Изображение заблокировано; разблокируйте и повторите попытку.',
+    gallerySaveFailed: 'Изображение обновлено, но сохранить его в галерею не удалось.',
+    retrySave: 'Повторить сохранение',
+    exportFailed: 'Не удалось прочитать закрашенную область; повторите попытку.',
+    seconds: (seconds: number) => `${seconds} с`,
+    aspectMismatch: (width: number, height: number, resultWidth: number, resultHeight: number) => `Канал вернул другое соотношение сторон (исходное ${width}×${height}, получено ${resultWidth}×${resultHeight}); оригинал не изменён`,
   },
   en: {
     erase: 'Erase',

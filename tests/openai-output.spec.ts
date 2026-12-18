@@ -21,10 +21,10 @@ describe('independent OpenAI output parameters', () => {
     expect(() => validateOfficialSize('gpt-image-2', size)).not.toThrow()
   })
   it.each(['4096x4096', '2049x1152', '3840x3840', '512x512', '3840x1024', 'bad'])('rejects the unsupported official size %s', size => {
-    expect(() => validateOfficialSize('gpt-image-2', size)).toThrow('尺寸')
+    expect(() => validateOfficialSize('gpt-image-2', size)).toThrow('размер')
   })
   it('keeps old official models within their size and quality contract', () => {
-    expect(() => validateOfficialSize('gpt-image-1.5', '2048x2048')).toThrow('不支持')
+    expect(() => validateOfficialSize('gpt-image-1.5', '2048x2048')).toThrow('не поддерживает')
     expect(Object.keys(officialSizeTable({}, 'gpt-image-1.5'))).toEqual(['1:1', '3:2', '2:3'])
     expect(officialQualityOptions('gpt-image-2').map(option => option.value)).not.toContain('max')
     expect(officialQualityOptions('gpt-image-2.5-flare').map(option => option.value)).toContain('max')
@@ -109,19 +109,19 @@ describe('GIF output parameters', () => {
     expect(() => gifRequestFields({ frameDurationMs: 120 })).toThrow('output_format=gif')
   })
   it.each([1, 17, 2.5, Number.NaN])('rejects frame_count %s and names the accepted range', value => {
-    expect(() => gifRequestFields({ outputFormat: 'gif', frameCount: value })).toThrow('2 到 16')
+    expect(() => gifRequestFields({ outputFormat: 'gif', frameCount: value })).toThrow('от 2 до 16')
   })
   it.each([10, 2001, 100.5])('rejects frame_duration_ms %s and names the accepted range', value => {
-    expect(() => gifRequestFields({ outputFormat: 'gif', frameDurationMs: value })).toThrow('20 到 2000')
+    expect(() => gifRequestFields({ outputFormat: 'gif', frameDurationMs: value })).toThrow('от 20 до 2000')
   })
   it('validates a GIF frame size by the per-frame contract rather than the still-image pixel floor', () => {
-    expect(() => validateOfficialSize('gpt-image-2', '768x768')).toThrow('尺寸')
+    expect(() => validateOfficialSize('gpt-image-2', '768x768')).toThrow('размер')
     expect(() => validateGifFrameSize('768x768')).not.toThrow()
     expect(() => validateGifFrameSize('auto')).not.toThrow()
     // The sheet budget is the provider's call: a 3840 edge is legal for one frame.
     expect(() => validateGifFrameSize('3840x3840')).not.toThrow()
-    expect(() => validateGifFrameSize('1000x1000')).toThrow('16 的倍数')
+    expect(() => validateGifFrameSize('1000x1000')).toThrow('кратна 16')
     expect(() => validateGifFrameSize('3856x16')).toThrow('3840')
-    for (const size of ['0x0', '16x0', '0x16', 'bad']) expect(() => validateGifFrameSize(size)).toThrow('无效')
+    for (const size of ['0x0', '16x0', '0x16', 'bad']) expect(() => validateGifFrameSize(size)).toThrow('Недопустимый')
   })
 })

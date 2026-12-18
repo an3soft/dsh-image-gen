@@ -11,9 +11,10 @@
  * `inject` (declaration-lifetime effects). The rest of the runtime wrapper
  * (install/renderSlot/snapshot/...) is host-internal and intentionally not
  * mirrored. Slot keys stay `string`: the DSH seat names this plugin targets
- * ('tool.call.toolview', 'conversation.view', 'settings.plugins.tab',
- * 'conversation.input.right', 'sidebar.right.pane.tab') arrive as plain
- * strings, and every registration site already narrows through its own cast.
+ * ('tool.call.toolview', 'conversation.view', 'conversation.input.right',
+ * 'sidebar.right.pane.tab', 'plugins.bundle.config', 'main',
+ * 'sidebar.panellist', …) arrive as plain strings, and every registration
+ * site already narrows through its own cast.
  */
 import type { SlotCore } from '@deepseek-ai/dsh-client-ui-slots'
 

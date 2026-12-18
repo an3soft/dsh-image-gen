@@ -39,10 +39,10 @@ export function fetchInspirationImage(sourceId: string, caseId: string, rev?: st
       credentials: 'same-origin',
       headers: { accept: 'image/avif,image/webp,image/png,image/jpeg' },
     })
-    if (!response.ok) throw new Error(`灵感图片读取失败 (${String(response.status)})`)
+    if (!response.ok) throw new Error(`Не удалось загрузить изображение вдохновения (${String(response.status)})`)
     const blob = await response.blob()
     if (blob.size < 64 || !['image/jpeg', 'image/png', 'image/webp'].includes(blob.type)) {
-      throw new Error('灵感图片格式不受支持')
+      throw new Error('Формат изображения вдохновения не поддерживается')
     }
     if (requestEpoch === cacheEpoch) {
       void putCached(key, blob)

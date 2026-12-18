@@ -4,7 +4,7 @@
 
 <br />
 
-<p><a href="README.md">简体中文</a> · <strong>English</strong></p>
+<p><a href="README.md">Русский</a> · <strong>English</strong></p>
 
 # 🎨 dsh-image-gen
 
@@ -17,7 +17,7 @@
   <a href="https://www.npmjs.com/package/dsh-image-gen"><img src="https://img.shields.io/npm/dm/dsh-image-gen?style=flat-square&color=10b981" alt="npm downloads" /></a>
   <a href="https://trendoday.com/github/repo/shanliuling/dsh-image-gen"><img src="https://trendoday.com/badge/github/repo/shanliuling/dsh-image-gen.svg?style=flat" alt="Trendoday · GitHub Trending TypeScript daily rank #8" /></a>
   <a href="https://dshmarket.com/categories/workflow/"><img src="https://img.shields.io/badge/DSH%20Market-Workflow%20downloads%20%232-A45023?style=flat-square" alt="DSH Market Workflow category download rank #2" /></a>
-  <a href="https://github.com/shanliuling/dsh-image-gen/stargazers"><img src="https://img.shields.io/github/stars/shanliuling/dsh-image-gen?style=flat-square" alt="GitHub stars" /></a>
+  <a href="https://github.com/an3soft/dsh-image-gen/stargazers"><img src="https://img.shields.io/github/stars/an3soft/dsh-image-gen?style=flat-square" alt="GitHub stars" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-f5c542?style=flat-square" alt="License: Apache-2.0" /></a>
   <a href="https://linux.do/"><img src="https://img.shields.io/badge/LINUX%20DO-Community-555?style=flat-square" alt="LINUX DO" /></a>
 </p>
@@ -63,7 +63,7 @@ Supports: Gemini · OpenAI / Compatible · Seedream · DashScope · Grok Imagine
 pnpm dsh plugin --profile web add dsh-image-gen@latest
 ```
 
-> See [Releases](https://github.com/shanliuling/dsh-image-gen/releases) for what changed in each version.
+> See [Releases](https://github.com/an3soft/dsh-image-gen/releases) for what changed in each version.
 
 ---
 
@@ -116,11 +116,12 @@ pnpm dsh plugin --profile web add dsh-image-gen@latest
 # If dsh is installed globally:
 dsh plugin --profile web add dsh-image-gen@latest
 
-# Install the latest source directly from GitHub:
-pnpm dsh plugin --profile web add git+https://github.com/shanliuling/dsh-image-gen.git
+# Install the latest source directly from GitHub
+# (built lib/ files are committed, so no build or allowBuilds step is needed):
+pnpm dsh plugin --profile web add git+https://github.com/an3soft/dsh-image-gen.git
 
 # Clone the repository and install it for local development:
-git clone https://github.com/shanliuling/dsh-image-gen.git
+git clone https://github.com/an3soft/dsh-image-gen.git
 pnpm dsh plugin --profile web add ./dsh-image-gen
 ```
 
@@ -465,7 +466,7 @@ No. Deleting a gallery record does not modify the original chat message. You may
 <details>
 <summary><strong>What if pnpm blocks build scripts during a GitHub install?</strong></summary>
 
-If pnpm reports `ERR_PNPM_GIT_DEP_PREPARE_NOT_ALLOWED`, open the profile's `pnpm-workspace.yaml` at the path shown by DSH. Set the exact key printed by pnpm to `true` under `allowBuilds`, then rerun the GitHub install command. If a later commit triggers the error again, use the new key. The npm package is prebuilt and ready to install.
+The current repository version commits the built `lib/index.js`, `lib/client.js`, and `lib/types/**/*.d.ts` files and has no `prepare` script, so installing from GitHub runs no build and needs no `allowBuilds`. If you install an older commit or tag that still has `prepare` and pnpm reports `ERR_PNPM_GIT_DEP_PREPARE_NOT_ALLOWED`, open the profile's `pnpm-workspace.yaml` at the path shown by DSH. Set the exact key printed by pnpm to `true` under `allowBuilds`, then rerun the GitHub install command. If a later commit triggers the error again, use the new key. The npm package is prebuilt and ready to install.
 
 </details>
 
@@ -497,7 +498,7 @@ Restart the corresponding DSH Profile after upgrading.
 ## Local Development
 
 ```bash
-git clone https://github.com/shanliuling/dsh-image-gen.git
+git clone https://github.com/an3soft/dsh-image-gen.git
 cd dsh-image-gen
 
 pnpm install
@@ -508,10 +509,15 @@ pnpm run pack:check
 pnpm run test:package
 ```
 
-Maintainer notes on dependency requirements and the scope of `test:package` are in [CONTRIBUTING.md](CONTRIBUTING.md). Feedback is welcome through [Issues](https://github.com/shanliuling/dsh-image-gen/issues); read the contributing guide before opening a Pull Request.
+Maintainer notes on dependency requirements and the scope of `test:package` are in [CONTRIBUTING.md](CONTRIBUTING.md). When changing `src`, remember to run `pnpm run build` and commit the updated `lib/index.js`, `lib/client.js`, and `lib/types/**/*.d.ts`; otherwise installing from the repository will use a stale build. Report bugs and problems in the [original repository's Issues](https://github.com/shanliuling/dsh-image-gen/issues); read the contributing guide before opening a Pull Request.
+
+## Origin and authorship
+
+Created by [shanliuling](https://github.com/shanliuling); the original repository is [shanliuling/dsh-image-gen](https://github.com/shanliuling/dsh-image-gen). This repository is only a Russian localization of the interface, documentation, and inspiration library; copyright remains with the original author (see [LICENSE](LICENSE)). Report bugs in the [original repository's Issues](https://github.com/shanliuling/dsh-image-gen/issues).
 
 ## Acknowledgements
 
+- [Original repository](https://github.com/shanliuling/dsh-image-gen) — by [shanliuling](https://github.com/shanliuling);
 - [AtomGit](https://atomgit.com/shanliuling/dsh-image-gen): Hosts a copy of the project for users in China to browse and download the source code.
 
 ## License
@@ -522,6 +528,6 @@ This project is open source under the [Apache License 2.0](LICENSE).
 
 If `dsh-image-gen` improves your workflow, consider giving the project a ⭐ **Star** to support continued maintenance.
 
-**[View Releases](https://github.com/shanliuling/dsh-image-gen/releases) · [Open an Issue](https://github.com/shanliuling/dsh-image-gen/issues) · [Contribute](CONTRIBUTING.md)**
+**[View Releases](https://github.com/an3soft/dsh-image-gen/releases) · [Open an Issue in the original repository](https://github.com/shanliuling/dsh-image-gen/issues) · [Contribute](CONTRIBUTING.md)**
 
 </div>

@@ -53,42 +53,42 @@ export function hasSubscriptionRatioMismatch(item: GalleryItem): boolean {
 
 export const FieldSelect: FC<{ label: string; value: string; options: Array<{ value: string; label: string }>; onChange(value: string): void }> = ({ label, value, options, onChange }) => <label className="dsh-ig-field-select"><span>{label}</span><select value={value} onChange={event => onChange(event.target.value)}>{options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
 
-const LOCALIZED_QUALITIES: Record<string, { zh: string; en: string }> = {
-  standard: { zh: '标准（推荐）', en: 'Standard (Recommended)' },
-  auto: { zh: '自动', en: 'Auto' },
-  low: { zh: '低（快速）', en: 'Low (Fast)' },
-  medium: { zh: '中', en: 'Medium' },
-  high: { zh: '高', en: 'High' },
-  xhigh: { zh: '超高', en: 'Extra High' },
-  max: { zh: '最高', en: 'Max' },
-  hd: { zh: '高清', en: 'HD' },
+const LOCALIZED_QUALITIES: Record<string, { ru: string; en: string }> = {
+  standard: { ru: 'Стандарт (рекомендуется)', en: 'Standard (Recommended)' },
+  auto: { ru: 'Авто', en: 'Auto' },
+  low: { ru: 'Низкое (быстро)', en: 'Low (Fast)' },
+  medium: { ru: 'Среднее', en: 'Medium' },
+  high: { ru: 'Высокое', en: 'High' },
+  xhigh: { ru: 'Очень высокое', en: 'Extra High' },
+  max: { ru: 'Максимальное', en: 'Max' },
+  hd: { ru: 'HD', en: 'HD' },
 }
 
-export function localizeRatioOptions(options: Array<{ value: string; label: string }>, lang: 'zh' | 'en'): Array<{ value: string; label: string }> {
+export function localizeRatioOptions(options: Array<{ value: string; label: string }>, lang: 'ru' | 'en'): Array<{ value: string; label: string }> {
   return options.map(opt => ({
     value: opt.value,
     label: ratioLabel(opt.value, lang),
   }))
 }
 
-export function localizeQualityOptions(options: Array<{ value: string; label: string }>, lang: 'zh' | 'en'): Array<{ value: string; label: string }> {
+export function localizeQualityOptions(options: Array<{ value: string; label: string }>, lang: 'ru' | 'en'): Array<{ value: string; label: string }> {
   return options.map(opt => ({
     value: opt.value,
-    label: opt.value === PROVIDER_DEFAULT_QUALITY ? (lang === 'en' ? 'Provider default (omit)' : '渠道默认（不发送）') : LOCALIZED_QUALITIES[opt.value]?.[lang] ?? opt.label,
+    label: opt.value === PROVIDER_DEFAULT_QUALITY ? (lang === 'en' ? 'Provider default (omit)' : 'По умолчанию канала (не отправлять)') : LOCALIZED_QUALITIES[opt.value]?.[lang] ?? opt.label,
   }))
 }
 
-/** The host labels Studio providers in Chinese; channel names the user typed pass through. */
-export function studioProfileLabel(profile: Pick<StudioProviderProfile, 'provider' | 'channel' | 'label'>, lang: 'zh' | 'en'): string {
+/** The host labels Studio providers in Russian; channel names the user typed pass through. */
+export function studioProfileLabel(profile: Pick<StudioProviderProfile, 'provider' | 'channel' | 'label'>, lang: 'ru' | 'en'): string {
   if (profile.channel !== undefined) return localizeChannelLabel(profile.label, lang)
   return lang === 'en' ? PROVIDER_ENGLISH_NAMES[profile.provider] : profile.label
 }
 
 /** Re-localize the host's `standard · WxH` tier label; other tier labels are language-neutral. */
-export function localizeResolutionOptions(options: Array<{ value: string; label: string }>, lang: 'zh' | 'en'): Array<{ value: string; label: string }> {
+export function localizeResolutionOptions(options: Array<{ value: string; label: string }>, lang: 'ru' | 'en'): Array<{ value: string; label: string }> {
   return options.map(opt => {
     const size = opt.value === 'standard' ? /\s·\s(.+)$/.exec(opt.label)?.[1] : undefined
-    if (size !== undefined) return { value: opt.value, label: (lang === 'en' ? 'Standard' : '标准') + ' · ' + size }
+    if (size !== undefined) return { value: opt.value, label: (lang === 'en' ? 'Standard' : 'Стандарт') + ' · ' + size }
     return { value: opt.value, label: LOCALIZED_QUALITIES[opt.value]?.[lang] ?? opt.label }
   })
 }
@@ -103,7 +103,7 @@ export const RecentItem = memo(function RecentItem({ item, active, mode, lang, a
   item: GalleryItem
   active: boolean
   mode: 'select' | 'favorite'
-  lang: 'zh' | 'en'
+  lang: 'ru' | 'en'
   actions: RecentItemActions
 }) {
   const [setRef, inView] = useInView<HTMLButtonElement>()

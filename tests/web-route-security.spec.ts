@@ -7,14 +7,14 @@ import { apply } from '../src/index.js'
 import { SETTINGS_HEALTH_ROUTE, TEST_CONNECTION_ROUTE } from '../src/shared.js'
 import { withWebAdmission } from '../src/web-route.js'
 
-function harness(rejection: 401 | 403 | undefined, modernHost = false) {
+function harness(rejection: 401 | 403 | undefined, modernHost = false, connection?: object) {
   const routes: WebRoute[] = []
   const requestRejection = vi.fn(() => rejection)
   const ctx = {
     tools: { register: vi.fn() },
     effect: (setup: () => unknown) => setup(),
     webServer: { register: (route: WebRoute) => { routes.push(route); return () => {} } },
-    connection: modernHost ? {} : { requestRejection },
+    connection: connection ?? (modernHost ? {} : { requestRejection }),
     credentials: { resolve: vi.fn(async () => ({ value: 'test-key' })) },
     inject: (services: readonly string[], callback: (owner: Context) => void) => {
       if (services.includes('webServer') || services.includes('connection')) callback(ctx)
@@ -82,6 +82,26 @@ describe('plugin web route admission', () => {
     await route!.handler(request(), res)
     expect(res.statusCode).toBe(200)
     expect(requestRejection).toHaveBeenCalledOnce()
+  })
+
+  it('uses the DSH 0.3 admit() rejection when no Peer reaches the route', async () => {
+    const admit = vi.fn(() => ({ rejection: 403 as const }))
+    const { routes } = harness(undefined, false, { admit })
+    const route = routes.find(route => route.path === SETTINGS_HEALTH_ROUTE)!
+    const res = response()
+    await route.handler(request(), res)
+    expect(admit).toHaveBeenCalledOnce()
+    expect(res.statusCode).toBe(403)
+  })
+
+  it('allows a route through the DSH 0.3 admit() Peer without a legacy rejection method', async () => {
+    const admit = vi.fn(() => ({ peer: {} }))
+    const { routes } = harness(undefined, false, { admit })
+    const route = routes.find(route => route.path === SETTINGS_HEALTH_ROUTE)!
+    const res = response()
+    await route.handler(request(), res)
+    expect(admit).toHaveBeenCalledOnce()
+    expect(res.statusCode).toBe(200)
   })
 
   it('serves connection tests and model discovery with the Peer admitted by DSH 0.2', async () => {

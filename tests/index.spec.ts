@@ -309,7 +309,7 @@ describe('image tool registration', () => {
       })
       vi.mocked(ctx.attachments.readImage).mockResolvedValue({ data: new Uint8Array([137, 80, 78, 71]), ref: attachment('source') } as never)
       const executing = toolByName(tools, 'edit_image').execute({ prompt: 'edit' }, execWithUserImages('source'))
-      const rejection = expect(executing).rejects.toThrow('生图超时（5 秒未返回）')
+      const rejection = expect(executing).rejects.toThrow('Таймаут генерации (5 с без ответа)')
       await vi.advanceTimersByTimeAsync(4_999)
       await vi.advanceTimersByTimeAsync(1)
       await rejection
@@ -341,7 +341,7 @@ describe('image tool registration', () => {
         { prompt: 'one' },
         { signal: new AbortController().signal } as never,
       )
-      const rejection = expect(executing).rejects.toThrow('生图超时（5 秒未返回），请检查网络或代理后重试；上游可能已扣费或仍在生成，请到服务商后台确认')
+      const rejection = expect(executing).rejects.toThrow('Таймаут генерации (5 с без ответа); проверьте сеть или прокси и повторите попытку; Апстрим мог уже списать средства или всё ещё генерирует; проверьте в панели провайдера')
       await generating
       await vi.advanceTimersByTimeAsync(4_999)
       expect(upstreamSignal?.aborted).toBe(false)
@@ -371,7 +371,7 @@ describe('image tool registration', () => {
         { prompt: 'one', output_format: 'gif' },
         { signal: new AbortController().signal } as never,
       )
-      const rejection = expect(executing).rejects.toThrow('生图超时（300 秒未返回）')
+      const rejection = expect(executing).rejects.toThrow('Таймаут генерации (300 с без ответа)')
       await generating
       await vi.advanceTimersByTimeAsync(299_999)
       expect(upstreamSignal?.aborted).toBe(false)
@@ -477,8 +477,8 @@ describe('image tool registration', () => {
     apply(ctx, { provider: 'google', saveToWorkspace: false })
     const tool = toolByName(tools, 'find_inspiration')
     const signal = { signal: new AbortController().signal } as never
-    const filled = await tool.execute({ query: '水彩', category: '', source: 'all', limit: 0 }, signal) as { total: number; hits: unknown[] }
-    const plain = await tool.execute({ query: '水彩' }, signal) as { total: number; hits: unknown[] }
+    const filled = await tool.execute({ query: 'акварель', category: '', source: 'all', limit: 0 }, signal) as { total: number; hits: unknown[] }
+    const plain = await tool.execute({ query: 'акварель' }, signal) as { total: number; hits: unknown[] }
     expect(filled).toEqual(plain)
     expect(filled.hits.length).toBeGreaterThan(0)
   })
@@ -487,14 +487,14 @@ describe('image tool registration', () => {
     const { ctx, tools } = harnessContext()
     apply(ctx, { provider: 'google', saveToWorkspace: false })
     const tool = toolByName(tools, 'find_inspiration')
-    const value = await tool.execute({ query: '水彩', source: 'handraw-style' }, { signal: new AbortController().signal } as never) as { total: number; hits: { sourceId: string; title: string; prompt: string }[] }
+    const value = await tool.execute({ query: 'акварель', source: 'handraw-style' }, { signal: new AbortController().signal } as never) as { total: number; hits: { sourceId: string; title: string; prompt: string }[] }
     expect(value.total).toBeGreaterThan(0)
     expect(value.hits.length).toBeLessThanOrEqual(8)
     for (const hit of value.hits) {
       expect(hit.sourceId).toBe('handraw-style')
       expect(hit.prompt.length).toBeGreaterThan(0)
     }
-    expect(value.hits.some(hit => `${hit.title}\n${hit.prompt}`.includes('水彩'))).toBe(true)
+    expect(value.hits.some(hit => `${hit.title}\n${hit.prompt}`.includes('акварель'))).toBe(true)
     const rendered = tool.output.render({}, { total: value.total, hits: value.hits } as never)
     expect(rendered[0]!.type).toBe('text')
     expect((rendered[0] as { text: string }).text).toContain(value.hits[0]!.prompt)
@@ -901,7 +901,7 @@ describe('image tool registration', () => {
     await expect(toolByName(tools, 'edit_image').execute(
       { prompt: 'restyle it' },
       execWithUserImages('sha256:source-image'),
-    )).rejects.toThrow('ChatGPT 订阅 未登录')
+    )).rejects.toThrow('Подписка ChatGPT: вход не выполнен')
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
@@ -1316,8 +1316,8 @@ describe('GIF output through the conversation tools', () => {
     apply(ctx, { provider: 'openai', openaiModel: 'gpt-image-2', saveToWorkspace: false })
     await toolByName(tools, 'generate_image').execute({ prompt: 'wave', output_format: 'gif', frame_count: 2, size: '768x768' }, exec())
     expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body))).toEqual({ model: 'gpt-image-2', prompt: 'wave', size: '768x768', output_format: 'gif', frame_count: 2 })
-    await expect(toolByName(tools, 'generate_image').execute({ prompt: 'wave', output_format: 'gif', size: '1000x1000' }, exec())).rejects.toThrow('16 的倍数')
-    await expect(toolByName(tools, 'generate_image').execute({ prompt: 'wave', size: '768x768' }, exec())).rejects.toThrow('尺寸')
+    await expect(toolByName(tools, 'generate_image').execute({ prompt: 'wave', output_format: 'gif', size: '1000x1000' }, exec())).rejects.toThrow('кратна 16')
+    await expect(toolByName(tools, 'generate_image').execute({ prompt: 'wave', size: '768x768' }, exec())).rejects.toThrow('размер')
     await expect(toolByName(tools, 'generate_image').execute({ prompt: 'wave', frame_count: 4 }, exec())).rejects.toThrow('output_format=gif')
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
@@ -1523,7 +1523,7 @@ describe('GIF output through the conversation tools', () => {
       await toolByName(tools, 'edit_image').execute({ prompt: 'wave', output_format: 'gif', frame_count: 2, size: '768x768' }, editExec())
       expect(formOf(fetchMock, 0).get('size')).toBe('768x768')
       expect(formOf(fetchMock, 0).getAll('frame_count')).toEqual(['2'])
-      await expect(toolByName(tools, 'edit_image').execute({ prompt: 'wave', output_format: 'gif', size: '1000x1000' }, editExec())).rejects.toThrow('16 的倍数')
+      await expect(toolByName(tools, 'edit_image').execute({ prompt: 'wave', output_format: 'gif', size: '1000x1000' }, editExec())).rejects.toThrow('кратна 16')
       await expect(toolByName(tools, 'edit_image').execute({ prompt: 'wave', frame_count: 4 }, editExec())).rejects.toThrow('output_format=gif')
       expect(fetchMock).toHaveBeenCalledTimes(1)
     })

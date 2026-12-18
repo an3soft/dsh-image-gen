@@ -124,7 +124,7 @@ describe('composer provider pill ComfyUI workflows (#115)', () => {
   it('names the active workflow on the pill button', () => {
     expect(pillButtonLabel('comfyui', 'ComfyUI', settings)).toBe('ComfyUI · 人像')
     expect(pillButtonLabel('comfyui', 'ComfyUI', {})).toBe('ComfyUI')
-    expect(pillButtonLabel('openai-compat', 'OpenAI 兼容', settings, 'My relay')).toBe('My relay')
+    expect(pillButtonLabel('openai-compat', 'OpenAI Compatible', settings, 'My relay')).toBe('My relay')
     expect(pillButtonLabel('google', 'Gemini', settings)).toBe('Gemini')
   })
 })

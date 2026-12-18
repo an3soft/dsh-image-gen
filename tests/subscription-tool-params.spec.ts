@@ -21,7 +21,7 @@ describe('subscription image tool parameters', () => {
   })
 
   it('rejects an overlong pixel size without hanging', () => {
-    expect(() => subscriptionToolParameters('chatgpt-sub', { size: `${'9'.repeat(400)}x1`, aspectRatio: '1:1' })).toThrow('只选一个')
+    expect(() => subscriptionToolParameters('chatgpt-sub', { size: `${'9'.repeat(400)}x1`, aspectRatio: '1:1' })).toThrow('Выберите что-то одно')
   })
 
   it('maps selected ratios and tiers to each subscription wire protocol', () => {
@@ -31,8 +31,8 @@ describe('subscription image tool parameters', () => {
   })
 
   it('rejects conflicting or unsupported selections instead of silently dropping them', () => {
-    expect(() => subscriptionToolParameters('grok-sub', { size: '1024x1024', aspectRatio: '9:16' })).toThrow('只选一个')
-    expect(() => subscriptionToolParameters('grok-sub', { imageSize: '4K' })).toThrow('不支持清晰度')
-    expect(() => subscriptionToolParameters('google-sub', { imageSize: '2K' })).toThrow('不支持清晰度')
+    expect(() => subscriptionToolParameters('grok-sub', { size: '1024x1024', aspectRatio: '9:16' })).toThrow('Выберите что-то одно')
+    expect(() => subscriptionToolParameters('grok-sub', { imageSize: '4K' })).toThrow('не поддерживает разрешение')
+    expect(() => subscriptionToolParameters('google-sub', { imageSize: '2K' })).toThrow('не поддерживает разрешение')
   })
 })

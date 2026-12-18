@@ -109,7 +109,7 @@ export interface LoginOutcome {
  * locks; nothing here is persisted except the blobs themselves.
  */
 /** Provider names by vendor for login-result pages and errors. */
-function providerNameOf(vendor: SubscriptionVendor, lang: 'zh' | 'en' = 'zh'): string {
+function providerNameOf(vendor: SubscriptionVendor, lang: 'ru' | 'en' = 'ru'): string {
   const provider: SubscriptionProvider = vendor === 'codex' ? 'chatgpt-sub' : vendor === 'antigravity' ? 'google-sub' : 'grok-sub'
   return lang === 'en' ? PROVIDER_ENGLISH_NAMES[provider] : SUBSCRIPTION_PROVIDER_DISPLAY_NAMES[provider]
 }
@@ -279,7 +279,7 @@ export class SubscriptionManager {
         ? await antigravityExchangeCode(antigravityConfig(), row.pkce, code, this.fetchFor(vendor))
         : await grokExchangeCode(grokConfig(), row.pkce, code, this.fetchFor(vendor))
     await this.saveBlob(vendor, blob)
-    return `<!doctype html><meta charset="utf-8"><title>dsh-image-gen</title><p lang="zh-CN">${providerNameOf(vendor)} 登录成功（${escapeHtml(blob.email)}），可以关闭此页返回设置。</p><p lang="en">${providerNameOf(vendor, 'en')} sign-in successful (${escapeHtml(blob.email)}). You can close this page and return to settings.</p>`
+    return `<!doctype html><meta charset="utf-8"><title>dsh-image-gen</title><p lang="ru">Вход выполнен (${providerNameOf(vendor)}, ${escapeHtml(blob.email)}). Страницу можно закрыть и вернуться к настройкам.</p><p lang="en">${providerNameOf(vendor, 'en')} sign-in successful (${escapeHtml(blob.email)}). You can close this page and return to settings.</p>`
   }
 
   /** Sign out: clear the blob and the caches. No other setting changes. */
@@ -339,7 +339,7 @@ export class SubscriptionManager {
     if (text.length === 0) throw new Error('prompt must be a non-empty string')
     const references = options.referenceImages ?? []
     if (references.length > SUBSCRIPTION_MAX_REFERENCE_IMAGES) {
-      throw new Error(`订阅生图最多支持 ${String(SUBSCRIPTION_MAX_REFERENCE_IMAGES)} 张参考图，当前 ${String(references.length)} 张`)
+      throw new Error(`Генерация по подписке поддерживает не более ${String(SUBSCRIPTION_MAX_REFERENCE_IMAGES)} референсов; сейчас ${String(references.length)}`)
     }
 
     // Antigravity speaks the Gemini contents protocol, not OpenAI-style
@@ -455,8 +455,8 @@ function codexPromptWithSize(prompt: string, size: string | undefined): string {
     remainder = next
   }
   const ratio = `${String(width / divisor)}:${String(height / divisor)}`
-  const orientation = width > height ? '横向宽屏' : width < height ? '竖向' : '正方形'
-  return `${prompt}\n\n输出图片的画布宽高比必须为${ratio}，${orientation}构图，完整画面铺满${orientation}画布。`
+  const orientation = width > height ? 'горизонтальная (широкоэкранная)' : width < height ? 'вертикальная' : 'квадратная'
+  return `${prompt}\n\nСоотношение сторон итогового изображения должно быть ${ratio}, ориентация — ${orientation}, изображение полностью заполняет холст.`
 }
 
 /** Map an OpenAI-style size onto the aspect ratio Antigravity accepts. */
@@ -527,7 +527,7 @@ function linkAbort(parent: AbortSignal, child: AbortController): () => void {
 
 function notLoggedInError(vendor: SubscriptionVendor): Error {
   const display = providerNameOf(vendor)
-  return new Error(`${display} 未登录：请到 设置 > 插件 > 图像生成 的订阅区完成登录`)
+  return new Error(`${display}: вход не выполнен; завершите вход в разделе подписки «Настройки > Плагины > Генерация изображений»`)
 }
 
 function escapeHtml(value: string): string {

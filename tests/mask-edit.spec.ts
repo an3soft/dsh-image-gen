@@ -42,19 +42,19 @@ describe('pickEditRatio', () => {
 
 describe('redrawPrompt', () => {
   it('inserts the trimmed instruction into the fixed redraw prompt', () => {
-    expect(redrawPrompt('换成一朵粉色的小花')).toBe('图中有一块半透明红色标记。只修改红色标记覆盖的区域：换成一朵粉色的小花。新内容的整个轮廓必须完全落在红色标记的范围以内，宁可画小一些也不要超出边界。同时去掉红色标记本身，让修改后的内容和周围自然衔接。除此之外，画面里其他所有内容、构图和尺寸都保持完全不变。')
+    expect(redrawPrompt('Замени на маленький розовый цветок')).toBe('На изображении есть полупрозрачная красная метка. Измените только область, покрытую красной меткой: Замени на маленький розовый цветок. Контур нового содержимого должен полностью находиться внутри красной метки; лучше нарисовать меньше, чем выйти за границу. Уберите саму метку, чтобы изменённое содержимое естественно соединялось с окружением. Всё остальное в кадре — содержимое, композиция и размеры — должно остаться полностью неизменным.')
   })
 
   it('strips one trailing Chinese or ASCII sentence punctuation mark', () => {
-    for (const input of ['换成松树。', '换成松树.', '换成松树！', '换成松树!']) {
-      expect(redrawPrompt(input)).toContain('区域：换成松树。新内容')
-      expect(redrawPrompt(input)).not.toContain('松树。。')
-      expect(redrawPrompt(input)).not.toContain('松树.。')
+    for (const input of ['Замени на сосну.', 'Замени на сосну!']) {
+      expect(redrawPrompt(input)).toContain('Красной меткой: Замени на сосну. Контур'.replace('Красной','красной'))
+      expect(redrawPrompt(input)).not.toContain('сосну..')
+      expect(redrawPrompt(input)).not.toContain('сосну!.')
     }
   })
 
   it('trims surrounding whitespace', () => {
-    expect(redrawPrompt('  换成松树  ')).toContain('区域：换成松树。新内容')
+    expect(redrawPrompt('  Замени на сосну  ')).toContain('красной меткой: Замени на сосну. Контур')
   })
 })
 

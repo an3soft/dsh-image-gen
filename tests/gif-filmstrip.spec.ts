@@ -6,7 +6,7 @@ import { createGifPlayer } from '../src/client/gif-player.js'
 import { GIF_TEXT, gifT } from '../src/client/gif-i18n.js'
 import { gifBytes } from './gif-fixture.js'
 
-const t = gifT('zh')
+const t = gifT('ru')
 
 describe('GIF filmstrip', () => {
   it('maps a pointer to the frame whose cell it is over, one equal cell per frame', () => {
@@ -36,8 +36,8 @@ describe('GIF filmstrip', () => {
     const markup = renderToStaticMarkup(createElement(GifFilmstrip, { player, t }))
     expect(markup).toContain('role="slider"')
     expect(markup).toContain('aria-disabled="true"')
-    expect(markup).toContain(`title="${GIF_TEXT.zh.gifStripHint}"`)
-    expect(markup).toContain(`aria-label="${GIF_TEXT.zh.gifFrames}"`)
+    expect(markup).toContain(`title="${GIF_TEXT.ru.gifStripHint}"`)
+    expect(markup).toContain(`aria-label="${GIF_TEXT.ru.gifFrames}"`)
     player.dispose()
   })
 })

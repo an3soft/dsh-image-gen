@@ -1,8 +1,8 @@
-export const UPSTREAM_TIMEOUT_HINT = '上游可能已扣费或仍在生成，请到服务商后台确认'
+export const UPSTREAM_TIMEOUT_HINT = 'Апстрим мог уже списать средства или всё ещё генерирует; проверьте в панели провайдера'
 
 export class GenerationTimeoutError extends Error {
   constructor(timeoutMs: number) {
-    super(`生图超时（${String(timeoutMs / 1000)} 秒未返回），请检查网络或代理后重试；${UPSTREAM_TIMEOUT_HINT}`)
+    super(`Таймаут генерации (${String(timeoutMs / 1000)} с без ответа); проверьте сеть или прокси и повторите попытку; ${UPSTREAM_TIMEOUT_HINT}`)
     this.name = 'GenerationTimeoutError'
   }
 }

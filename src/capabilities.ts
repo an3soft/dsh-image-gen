@@ -32,7 +32,7 @@ import { isDashScopeWan27ImageModel, type CloudImageProvider, type StudioOption,
 import { ratioLabel } from './ratio-labels.js'
 
 function ratioOption(value: string): StudioOption {
-  return { value, label: ratioLabel(value, 'zh') }
+  return { value, label: ratioLabel(value, 'ru') }
 }
 
 /** 16-divisible pixel sizes for the OpenAI-shape free-size contract. */
@@ -130,8 +130,8 @@ function capability(
   return { ratioOptions: ratios.map(ratioOption), qualityOptions: qualities, defaultRatio, defaultQuality, ...(sizeFor === undefined ? {} : { sizeFor }) }
 }
 
-const AUTO = { value: 'auto', label: '自动' }
-const STANDARD = { value: 'standard', label: '标准（推荐）' }
+const AUTO = { value: 'auto', label: 'Авто' }
+const STANDARD = { value: 'standard', label: 'Стандарт (рекомендуется)' }
 
 export const CLOUD_CAPABILITIES: Record<Exclude<CloudImageProvider, 'openai-compat'>, ProviderCapability> = {
   google: capability(
@@ -171,7 +171,7 @@ export const CLOUD_CAPABILITIES: Record<Exclude<CloudImageProvider, 'openai-comp
   ),
   zhipu: capability(
     Object.keys(ZHIPU_SIZE_TABLE),
-    [{ value: 'hd', label: '高清' }],
+    [{ value: 'hd', label: 'HD' }],
     '1:1',
     'hd',
     ratio => ZHIPU_SIZE_TABLE[ratio] ?? '1280x1280',
@@ -219,7 +219,7 @@ export const SUBSCRIPTION_CAPABILITIES: Record<SubscriptionProvider, ProviderCap
   ),
   'google-sub': capability(
     ['auto', '1:1', '3:2', '2:3', '4:3', '3:4', '4:5', '5:4', '16:9', '9:16', '21:9'],
-    [STANDARD, { value: 'hd', label: '高清（4K）' }],
+    [STANDARD, { value: 'hd', label: 'HD (4K)' }],
     'auto',
     'standard',
   ),

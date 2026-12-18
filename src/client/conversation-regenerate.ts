@@ -28,7 +28,7 @@ export function conversationRegenerateRequest(
   remembered?: { ratio: string; quality: string; resolution?: string | undefined; generationQuality?: string | undefined; watermark?: StudioWatermark | undefined } | undefined,
 ): StudioGenerateRequest {
   if (!(CLOUD_IMAGE_PROVIDERS as readonly string[]).includes(image.provider)) {
-    throw new Error('当前图片使用的 Provider 暂不支持重新生成')
+    throw new Error('Provider текущего изображения пока не поддерживает перегенерацию')
   }
   const provider = image.provider as CloudImageProvider
   const settings = remembered ?? outputSettings(provider, image.output, image.model)
